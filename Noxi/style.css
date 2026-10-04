@@ -1,0 +1,112 @@
+/* ==================== BASIC RESET ==================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: #0b0f14;
+    color: white;
+}
+
+
+/* ==================== NOXI CONTAINER ==================== */
+
+.noxi-container {
+    width: 90%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding-top: 80px;
+    text-align: center;
+}
+
+
+/* ==================== TITLE ==================== */
+
+.noxi-container h1 {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.noxi-container > p {
+    color: #9aa4b2;
+}
+
+
+/* ==================== CHAT BOX ==================== */
+
+.chat-box {
+    margin-top: 40px;
+    padding: 30px;
+    border: 1px solid #263241;
+    border-radius: 18px;
+    background: #111820;
+}
+
+/* ==================== CHAT INPUT ==================== */
+
+.chat-input-area {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+#userInput {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid #263241;
+    border-radius: 12px;
+    background: #0b0f14;
+    color: white;
+    outline: none;
+}
+
+#userInput::placeholder {
+    color: #7d8794;
+}
+
+#sendBtn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #1f2937;
+    color: white;
+    font-weight: bold;
+}
+
+/* ==================== CHAT MESSAGES ==================== */
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.chat-messages p {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #1a2430;
+    color: white;
+}
+
+/* ==================== CHAT BUBBLES ==================== */
+
+.chat-messages p {
+    width: fit-content;
+    max-width: 80%;
+}
+
+.chat-messages p:first-child {
+    align-self: flex-end;
+}
+
+.chat-messages p:not(:first-child) {
+    align-self: flex-start;
+}
