@@ -1,8 +1,6 @@
 
 import os
-from flask import Flask, request, jsonify, render_template
-
-app = Flask(__name__)
+from flask import Flask, request, jsonify, render_template, send_from_directory
 
 app = Flask(__name__)
 
@@ -41,6 +39,35 @@ GEMINI_URL = (
 @app.route("/")
 def home():
     return render_template("home.html")
+
+# ==================== SEO FILES ====================
+
+@app.route("/sitemap.xml")
+def sitemap():
+    root_file = os.path.join(app.root_path, "sitemap.xml")
+    static_file = os.path.join(app.static_folder, "sitemap.xml")
+
+    if os.path.exists(root_file):
+        return send_from_directory(app.root_path, "sitemap.xml")
+
+    if os.path.exists(static_file):
+        return send_from_directory(app.static_folder, "sitemap.xml")
+
+    return "Sitemap file not found", 404
+
+
+@app.route("/robots.txt")
+def robots():
+    root_file = os.path.join(app.root_path, "robots.txt")
+    static_file = os.path.join(app.static_folder, "robots.txt")
+
+    if os.path.exists(root_file):
+        return send_from_directory(app.root_path, "robots.txt")
+
+    if os.path.exists(static_file):
+        return send_from_directory(app.static_folder, "robots.txt")
+
+    return "Robots file not found", 404
 
 
 # ==================== NOTEX LOGIN ====================
