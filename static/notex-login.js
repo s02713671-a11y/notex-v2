@@ -1,7 +1,6 @@
 // =========================================================
 // NOTEX LOGIN — FIREBASE AUTHENTICATION
 // =========================================================
-
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
@@ -9,25 +8,64 @@ import {
 import {
     getAuth,
     signInWithEmailAndPassword,
-    createUserWithEmailAndPassword
+    createUserWithEmailAndPassword,
+    setPersistence,
+    browserLocalPersistence,
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
-
 // ==================== FIREBASE CONFIG ====================
-
 const firebaseConfig = {
+
     apiKey: "AIzaSyBJwpmz-jhUIjhGtppjMr5lpoHPPb3YAHI",
+
     authDomain: "noxi-fd090.firebaseapp.com",
+
     projectId: "noxi-fd090",
+
     storageBucket: "noxi-fd090.firebasestorage.app",
+
     messagingSenderId: "417528220149",
+
     appId: "1:417528220149:web:21125c4001b7a5257438bc",
+
     measurementId: "G-970WVZZ8GC"
+
 };
 
+
+// ==================== FIREBASE INITIALIZATION ====================
+
 const app = initializeApp(firebaseConfig);
+
 const auth = getAuth(app);
 
+
+// ==================== PERSISTENT LOGIN ====================
+
+const authPersistenceReady = setPersistence(
+    auth,
+    browserLocalPersistence
+);
+
+// ==================== AUTO LOGIN REDIRECT ====================
+
+authPersistenceReady.then(() => {
+
+    onAuthStateChanged(auth, (user) => {
+
+        if (user) {
+            window.location.replace("/notex");
+        } else {
+            document.body.classList.add("auth-ready");
+        }
+
+    });
+
+}).catch(error => {
+    console.error("AUTH CHECK ERROR:", error);
+    document.body.classList.add("auth-ready");
+});
 
 // ==================== ELEMENTS ====================
 
@@ -89,12 +127,14 @@ loginForm.addEventListener("submit", async function (event) {
 
 
     try {
+        await authPersistenceReady;
 
         await signInWithEmailAndPassword(
             auth,
             email,
             password
         );
+        console.log("LOGIN SUCCESS:", auth.currentUser?.uid);
 
         window.location.href = "/notex";
 
@@ -147,6 +187,7 @@ signupBtn.addEventListener("click", async function () {
 
 
     try {
+        await authPersistenceReady;
 
         await createUserWithEmailAndPassword(
             auth,

@@ -1,89 +1,121 @@
-// =========================================================
-// NOTEX AUTHENTICATION
-// =========================================================
 
-import {
+ // =========================================================
+ // NOTEX AUTHENTICATION
+ // =========================================================
+
+ import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 
 import {
     getAuth,
-    signOut
-} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
-
-import {
+    signOut,
+    setPersistence,
+    browserLocalPersistence,
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+console.log("NOTEX AUTH FILE LOADED");
 
 
 // ==================== FIREBASE CONFIG ====================
 
 const firebaseConfig = {
+
     apiKey: "AIzaSyBJwpmz-jhUIjhGtppjMr5lpoHPPb3YAHI",
+
     authDomain: "noxi-fd090.firebaseapp.com",
+
     projectId: "noxi-fd090",
+
     storageBucket: "noxi-fd090.firebasestorage.app",
+
     messagingSenderId: "417528220149",
+
     appId: "1:417528220149:web:21125c4001b7a5257438bc",
+
     measurementId: "G-970WVZZ8GC"
+
 };
 
 
-// ==================== FIREBASE INIT ====================
+// ==================== FIREBASE INITIALIZATION ====================
 
-const app =
-    initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 
-const auth =
-    getAuth(app);
+const auth = getAuth(app);
+
+
+// ==================== PERSISTENT LOGIN ====================
+
+setPersistence(auth, browserLocalPersistence)
+
+.then(() => {
+
+    console.log("NoteX persistence ready");
+
+    onAuthStateChanged(auth, (user) => {
+
+        console.log(
+            "AUTH STATE:",
+            user ? user.uid : "NO USER"
+        );
+
+        // ==================== LOGIN PROTECTION ====================
+
+        if (!user && window.location.pathname === "/notex") {
+
+            window.location.replace("/");
+
+        }
+
+        // ==================== LOGIN PAGE AUTO REDIRECT ====================
+
+        if (user && window.location.pathname === "/") {
+
+            window.location.replace("/notex");
+
+        }
+
+    });
+
+})
+
+.catch(error => {
+
+    console.error("PERSISTENCE ERROR:", error);
+
+});
 
 
 // ==================== LOGOUT ====================
 
-const logoutBtn =
-    document.getElementById("notexLogoutBtn");
+const logoutBtn = document.getElementById("notexLogoutBtn");
+
+console.log("LOGOUT BUTTON:", logoutBtn);
 
 if (logoutBtn) {
 
-    logoutBtn.addEventListener(
-        "click",
-        async function () {
+    logoutBtn.addEventListener("click", async function () {
 
-            try {
+        console.log("LOGOUT CLICKED");
 
-                await signOut(auth);
+        try {
 
-                window.location.href = "/";
+            await signOut(auth);
 
-            } catch (error) {
+            console.log("LOGOUT SUCCESS");
 
-                console.error(
-                    "NoteX Logout Error:",
-                    error
-                );
+            window.location.replace("/");
 
-                alert(
-                    "Logout nahi ho paya. Dobara try karo."
-                );
+        } catch (error) {
 
-            }
+            console.error("LOGOUT ERROR:", error);
+
+            alert("Logout failed: " + error.message);
 
         }
-    );
+
+    });
 
 }
-
-// ==================== NOTEX LOGIN PROTECTION ====================
-
-onAuthStateChanged(auth, function (user) {
-
-    const currentPath =
-        window.location.pathname;
-
-    if (!user && currentPath === "/notex") {
-
-        window.location.href = "/";
-
-    }
-
-});

@@ -172,7 +172,7 @@ function createNoteElement(note) {
             title="Delete note"
             type="button"
         >
-            <span class="trash-icon"></span>
+        <span class="trash-icon">🗑️</span>
         </button>
 
         <button
@@ -745,6 +745,7 @@ function showRecentlyDeleted() {
 
         modal.id =
             "deletedModal";
+            modal.style.display = "flex";
 
         document.body.appendChild(
             modal
@@ -752,7 +753,7 @@ function showRecentlyDeleted() {
 
     }
 
-
+    modal.style.display = "flex";
     modal.innerHTML = `
 
         <div class="deleted-box">

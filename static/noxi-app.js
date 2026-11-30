@@ -1,4 +1,5 @@
-// ==================== FIREBASE AUTH PROTECTION ====================
+
+// ==================== FIREBASE IMPORTS ====================
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 
@@ -8,22 +9,16 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
+
 // ==================== FIREBASE CONFIG ====================
 
 const firebaseConfig = {
-
     apiKey: "AIzaSyBJwpmz-jhUIjhGtppjMr5lpoHPPb3YAHI",
-
     authDomain: "noxi-fd090.firebaseapp.com",
-
     projectId: "noxi-fd090",
-
     storageBucket: "noxi-fd090.firebasestorage.app",
-
     messagingSenderId: "417528220149",
-
     appId: "1:417528220149:web:21125c4001b7a5257438bc",
-
     measurementId: "G-970WVZZ8GC"
 };
 
@@ -31,126 +26,109 @@ const firebaseConfig = {
 // ==================== INITIALIZE FIREBASE ====================
 
 const firebaseApp = initializeApp(firebaseConfig);
-
 const auth = getAuth(firebaseApp);
 
 
-// ==================== CHECK LOGIN ====================
-
-onAuthStateChanged(auth, (user) => {
-
-    if (!user) {
-
-        window.location.href = "/noxi-login";
-
-        return;
-    }
-
-    // ==================== SET USER STORAGE ====================
-
-currentUser = user;
-
-userStoragePrefix =
-    "noxi_" + user.uid + "_";
-
-
-// ==================== LOAD CURRENT CHAT ID ====================
-
-currentChatId =
-    localStorage.getItem(
-        userStoragePrefix + "currentChatId"
-    ) || null;
-
-    loadChatHistory();
-
-    // ==================== LOAD USER SAVED CHATS ====================
-
-normalizeSavedChats();
-loadRecentChats();
-
-    // ==================== SET USER STORAGE ====================
-
-currentUser = user;
-
-userStoragePrefix =
-    "noxi_" + user.uid + "_";
-
-
-// ==================== LOAD CURRENT CHAT ID ====================
-
-currentChatId =
-    localStorage.getItem(
-        userStoragePrefix + "currentChatId"
-    ) || null;
-
-    // ==================== SHOW USER EMAIL ====================
-
-    const userEmail =
-        document.getElementById("userEmail");
-
-    if (userEmail) {
-
-        userEmail.textContent =
-            user.email || "User";
-
-    }
-
-});
-
-// ==================== NOXI START ====================
-
-console.log("Noxi AI started");
-
-
-// ==================== CHAT INPUT ====================
+// ==================== DOM ELEMENTS ====================
 
 const userInput = document.getElementById("userInput");
 const sendBtn = document.getElementById("sendBtn");
 const chatMessages = document.getElementById("chatMessages");
+
+const recentChatsList = document.getElementById("recentChatsList");
+
+const shortNotesBtn = document.getElementById("shortNotesBtn");
+const shortNotesModal = document.getElementById("shortNotesModal");
+const shortNotesInput = document.getElementById("shortNotesInput");
+const cancelShortNotesBtn = document.getElementById("cancelShortNotesBtn");
+const generateShortNotesBtn = document.getElementById("generateShortNotesBtn");
+
+const chatActionOverlay = document.getElementById("chatActionOverlay");
+const chatActionIcon = document.getElementById("chatActionIcon");
+const chatActionTitle = document.getElementById("chatActionTitle");
+const chatActionText = document.getElementById("chatActionText");
+const chatActionInput = document.getElementById("chatActionInput");
+const chatActionCancel = document.getElementById("chatActionCancel");
+const chatActionConfirm = document.getElementById("chatActionConfirm");
+
+const noxiSidebar = document.getElementById("noxiSidebar");
+const openSidebarBtn = document.getElementById("openSidebarBtn");
+const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+const logoutBtn = document.getElementById("logoutBtn");
 
 
 // ==================== CURRENT USER ====================
 
 let currentUser = null;
 let userStoragePrefix = "";
-
-
-// ==================== CURRENT CHAT ID ====================
-
 let currentChatId = null;
+let enterToSendEnabled = true;
 
-// ==================== LOAD CHAT HISTORY ====================
+// ==================== BACKEND URL ====================
 
-function loadChatHistory() {
+const API_URL = "https://noxi-backend-y813.onrender.com";
 
-    if (!userStoragePrefix) {
+
+// ==================== FIREBASE AUTH CHECK ====================
+
+onAuthStateChanged(auth, (user) => {
+
+    if (!user) {
+        window.location.href = "/noxi-login";
         return;
     }
 
-    const savedChatHistory =
-        localStorage.getItem(
-            userStoragePrefix + "chatHistory"
-        );
+    currentUser = user;
+    userStoragePrefix = "noxi_" + user.uid + "_";
+
+    currentChatId =
+        localStorage.getItem(userStoragePrefix + "currentChatId") || null;
+
+        loadChatHistory();
+        normalizeSavedChats();
+        loadRecentChats();
+        renderPinnedChats();
+
+    const userEmail = document.getElementById("userEmail");
+
+    if (userEmail) {
+        userEmail.textContent = user.email || "User";
+    }
+
+    console.log("Noxi AI started");
+
+});
+
+
+// ==================== CHAT HISTORY ====================
+
+function loadChatHistory() {
+
+    if (!userStoragePrefix || !chatMessages) return;
+
+    const savedChatHistory = localStorage.getItem(
+        userStoragePrefix + "chatHistory"
+    );
 
     if (savedChatHistory) {
         chatMessages.innerHTML = savedChatHistory;
+        scrollChatToBottom();
     }
 
 }
 
 
-// ==================== SAVE CHAT HISTORY ====================
-
 function saveChatHistory() {
 
-    if (!userStoragePrefix) {
-        return;
-    }
+    if (!userStoragePrefix || !chatMessages) return;
 
     localStorage.setItem(
         userStoragePrefix + "chatHistory",
         chatMessages.innerHTML
     );
+
 }
 
 
@@ -158,42 +136,42 @@ function saveChatHistory() {
 
 function getSavedChats() {
 
-    if (!userStoragePrefix) {
+    if (!userStoragePrefix) return [];
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem(userStoragePrefix + "savedChats") || "[]"
+        );
+
+    } catch (error) {
+
+        console.error("Saved Chats Error:", error);
         return [];
+
     }
 
-    return JSON.parse(
-        localStorage.getItem(
-            userStoragePrefix + "savedChats"
-        ) || "[]"
-    );
 }
 
 
-function setSavedChats(savedChats) {
+function setSavedChats(chats) {
 
-    if (!userStoragePrefix) {
-        return;
-    }
+    if (!userStoragePrefix) return;
 
     localStorage.setItem(
         userStoragePrefix + "savedChats",
-        JSON.stringify(savedChats)
+        JSON.stringify(chats)
     );
+
 }
 
 
-// ==================== CREATE UNIQUE CHAT ID ====================
+// ==================== UNIQUE CHAT ID ====================
 
 function createChatId() {
 
-    return (
-        Date.now().toString() +
-        "-" +
-        Math.random()
-            .toString(36)
-            .substring(2, 8)
-    );
+    return Date.now().toString() + "-" +
+        Math.random().toString(36).substring(2, 8);
 
 }
 
@@ -202,750 +180,888 @@ function createChatId() {
 
 function normalizeSavedChats() {
 
-    const savedChats = getSavedChats();
-
+    const chats = getSavedChats();
     let changed = false;
 
-
-    savedChats.forEach(function (chat) {
-
-        // ==================== ADD ID TO OLD CHAT ====================
+    chats.forEach(chat => {
 
         if (!chat.id) {
-
             chat.id = createChatId();
-
             changed = true;
-
         }
 
-
-        // ==================== FIX OLD ACTIVE VALUE ====================
-
         if (typeof chat.active !== "boolean") {
-
             chat.active = false;
-
             changed = true;
+        }
 
+        // Old chats ke liye default pin status
+        if (typeof chat.pinned !== "boolean") {
+            chat.pinned = false;
+            changed = true;
         }
 
     });
 
-
-    // ==================== RECOVER OLD ACTIVE CHAT ====================
-
     if (!currentChatId) {
 
-        const activeChat =
-            savedChats.find(function (chat) {
-
-                return chat.active === true;
-
-            });
-
+        const activeChat = chats.find(chat => chat.active);
 
         if (activeChat) {
 
-            currentChatId =
-                activeChat.id;
-
-                localStorage.setItem(
-                    userStoragePrefix + "currentChatId",
-                    currentChatId
-                );
-        }
-
-    }
-
-
-    // ==================== SAVE CHANGES ====================
-
-    if (changed) {
-
-        setSavedChats(savedChats);
-
-    }
-
-}
-
-
-// ==================== SAVE CURRENT CHAT TO SIDEBAR ====================
-
-function saveCurrentChatToSidebar() {
-
-    const currentChat =
-        chatMessages.innerHTML.trim();
-
-    if (currentChat === "") return;
-
-
-    let savedChats =
-        getSavedChats();
-
-
-    // ==================== CREATE CHAT ID IF NEEDED ====================
-
-    if (!currentChatId) {
-
-        currentChatId =
-            createChatId();
+            currentChatId = activeChat.id;
 
             localStorage.setItem(
                 userStoragePrefix + "currentChatId",
                 currentChatId
             );
+
+        }
+
     }
 
+    if (changed) setSavedChats(chats);
 
-    // ==================== CHAT TITLE ====================
+}
+
+// ==================== SAVE CURRENT CHAT ====================
+
+function saveCurrentChatToSidebar() {
+
+    if (!chatMessages || !userStoragePrefix) return;
+
+    const messages = chatMessages.innerHTML.trim();
+
+    if (!messages) return;
+
+    const chats = getSavedChats();
+
+    if (!currentChatId) {
+
+        currentChatId = createChatId();
+
+        localStorage.setItem(
+            userStoragePrefix + "currentChatId",
+            currentChatId
+        );
+
+    }
 
     const firstUserMessage =
         chatMessages.querySelector(".user-message");
 
-    let chatTitle = "New Chat";
+    const firstExistingChat = chats.find(
+        chat => chat.id === currentChatId
+    );
 
-
-    if (firstUserMessage) {
-
-        chatTitle =
-            firstUserMessage.textContent
+    const chatTitle = firstExistingChat?.title ||
+        (firstUserMessage
+            ? firstUserMessage.textContent
                 .replace("You: ", "")
                 .trim()
-                .slice(0, 35);
+                .slice(0, 35)
+            : "New Chat");
 
+    chats.forEach(chat => {
+        chat.active = chat.id === currentChatId;
+    });
+
+    const index = chats.findIndex(
+        chat => chat.id === currentChatId
+    );
+
+    const chatData = {
+        id: currentChatId,
+        title: chatTitle,
+        messages: messages,
+        date: new Date().toLocaleString(),
+        active: true
+    };
+
+    if (index !== -1) {
+        chats[index] = {
+            ...chats[index],
+            ...chatData
+        };
+    } else {
+        chats.unshift(chatData);
     }
 
+    setSavedChats(chats);
+    loadRecentChats();
 
-    // ==================== FIND CURRENT CHAT BY ID ====================
-
-    let currentChatIndex =
-        savedChats.findIndex(function (chat) {
-
-            return chat.id === currentChatId;
-
-        });
+}
 
 
-    // ==================== MAKE ONLY CURRENT CHAT ACTIVE ====================
+// ==================== FORMAT NOXI REPLY ====================
 
-    savedChats.forEach(function (chat) {
+function formatNoxiReply(text) {
 
-        chat.active =
-            chat.id === currentChatId;
+    text = String(text || "");
+
+    text = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+    text = text.replace(/^### (.*)$/gm, "<h3>$1</h3>");
+    text = text.replace(/^## (.*)$/gm, "<h2>$1</h2>");
+    text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+
+    text = text.replace(/^[-•] (.*)$/gm, "<li>$1</li>");
+
+    text = text.replace(
+        /(<li>.*<\/li>)/gs,
+        "<ul>$1</ul>"
+    );
+
+    text = text.replace(/\n/g, "<br>");
+
+    return text;
+
+}
+
+
+// ==================== AUTO SCROLL ====================
+
+function scrollChatToBottom() {
+
+    if (!chatMessages) return;
+
+    requestAnimationFrame(() => {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+
+}
+
+
+// ==================== TYPING INDICATOR ====================
+
+function createTypingIndicator(label = "") {
+
+    const typing = document.createElement("p");
+
+    typing.className = "noxi-message typing-message";
+
+    typing.innerHTML = `
+        ${label ? `<span class="typing-label">${label}</span>` : ""}
+        <span class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </span>
+    `;
+
+    return typing;
+
+}
+
+
+// ==================== ADD NOXI MESSAGE ====================
+
+function addNoxiMessage(text) {
+
+    const reply = document.createElement("p");
+
+    reply.className = "noxi-message";
+    reply.innerHTML = "Noxi: " + formatNoxiReply(text);
+
+    chatMessages.appendChild(reply);
+
+    return reply;
+
+}
+
+
+// ==================== BACKEND REQUEST ====================
+
+async function askNoxi(message) {
+
+    const response = await fetch(API_URL + "/ask", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({ message })
 
     });
 
-
-    // ==================== UPDATE EXISTING CHAT ====================
-
-    if (currentChatIndex !== -1) {
-
-        savedChats[currentChatIndex].messages =
-            currentChat;
-
-        savedChats[currentChatIndex].title =
-            chatTitle;
-
-        savedChats[currentChatIndex].date =
-            new Date().toLocaleString();
-
-        savedChats[currentChatIndex].active =
-            true;
-
+    if (!response.ok) {
+        throw new Error("Backend response error");
     }
 
+    const data = await response.json();
 
-    // ==================== CREATE NEW CHAT ====================
-
-    else {
-
-        savedChats.unshift({
-
-            id: currentChatId,
-
-            title: chatTitle,
-
-            messages: currentChat,
-
-            date: new Date().toLocaleString(),
-
-            active: true
-
-        });
-
+    if (!data.reply) {
+        throw new Error("Empty backend reply");
     }
 
+    return data.reply;
 
-    // ==================== SAVE ====================
-
-    setSavedChats(savedChats);
+}
 
 
-    // ==================== REFRESH SIDEBAR ====================
+// ==================== EXPLAIN UNTIL IT CLICKS ====================
 
-    loadRecentChats();
+function addExplanationButton(originalMessage) {
+
+    const button = document.createElement("button");
+
+    button.textContent = "🧠 I didn't get it";
+    button.className = "click-understand-btn";
+    button.type = "button";
+
+    let modeIndex = 0;
+
+    const modes = [
+
+        {
+            prompt: "Re-explain the same concept in extremely simple language for a beginner student. Do not repeat the previous explanation word-for-word. Make it easier to understand.",
+            button: "💡 Give me an example"
+        },
+
+        {
+            prompt: "Explain the same concept using a very simple real-life example. Clearly connect the example to the concept.",
+            button: "🧠 Give me an analogy"
+        },
+
+        {
+            prompt: "Explain the same concept using an easy analogy that a student can remember.",
+            button: "📌 Explain step by step"
+        },
+
+        {
+            prompt: "Explain the same concept step by step. Keep every step short, clear and easy for a student.",
+            button: "🔄 Explain simply again"
+        }
+
+    ];
+
+    button.addEventListener("click", async function () {
+
+        const mode = modes[modeIndex % modes.length];
+        modeIndex++;
+
+        const typing = createTypingIndicator();
+
+        chatMessages.appendChild(typing);
+        scrollChatToBottom();
+
+        try {
+
+            const reply = await askNoxi(
+                mode.prompt +
+                "\n\nThe student originally asked:\n" +
+                originalMessage
+            );
+
+            typing.remove();
+
+            addNoxiMessage(reply);
+
+            button.textContent = mode.button;
+
+            saveChatHistory();
+            saveCurrentChatToSidebar();
+
+            scrollChatToBottom();
+
+        } catch (error) {
+
+            console.error("Explanation Error:", error);
+
+            typing.remove();
+
+            addNoxiMessage("Explanation load nahi ho payi.");
+
+            scrollChatToBottom();
+            saveChatHistory();
+
+        }
+
+    });
+
+    chatMessages.appendChild(button);
 
 }
 
 
 // ==================== SEND MESSAGE ====================
 
-sendBtn.addEventListener("click", function () {
+if (sendBtn && userInput && chatMessages) {
 
-    const message =
-        userInput.value.trim();
+    sendBtn.addEventListener("click", async function () {
 
-    if (message === "") return;
+        const message = userInput.value.trim();
 
+        if (!message || !userStoragePrefix) return;
 
-    // ==================== SHOW USER MESSAGE ====================
+        const userMessage = document.createElement("p");
 
-    const messageElement =
-        document.createElement("p");
+        userMessage.className = "user-message";
+        userMessage.textContent = "You: " + message;
 
-    messageElement.classList.add(
-        "user-message"
-    );
+        chatMessages.appendChild(userMessage);
 
-    messageElement.textContent =
-        "You: " + message;
+        userInput.value = "";
 
-    chatMessages.appendChild(
-        messageElement
-    );
+        const typing = createTypingIndicator();
 
-    scrollChatToBottom();
-
-    saveChatHistory();
-
-
-    // ==================== NOXI TYPING INDICATOR ====================
-
-    const typingElement =
-        document.createElement("p");
-
-    typingElement.classList.add(
-        "noxi-message",
-        "typing-message"
-    );
-
-    typingElement.innerHTML = `
-        <span class="typing-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-        </span>
-    `;
-
-    chatMessages.appendChild(
-        typingElement
-    );
-
-
-    // ==================== SEND TO BACKEND ====================
-
-    fetch(
-        "http://127.0.0.1:5001/ask",
-        {
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                message: message
-            })
-        }
-    )
-
-
-    // ==================== GET NOXI REPLY ====================
-
-    .then(response => response.json())
-
-    .then(data => {
-
-        typingElement.remove();
-
-
-        // ==================== CREATE NOXI REPLY ====================
-
-        const noxiReply =
-            document.createElement("p");
-
-        noxiReply.classList.add(
-            "noxi-message"
-        );
-
-        noxiReply.innerHTML =
-            "Noxi: " +
-            formatNoxiReply(data.reply);
-
-
-        // ==================== ADD REPLY ====================
-
-        chatMessages.appendChild(
-            noxiReply
-        );
-
-
-    // ==================== EXPLAIN UNTIL IT CLICKS ====================
-
-const clickButton =
-document.createElement("button");
-
-clickButton.textContent =
-"🧠 I didn't get it";
-
-clickButton.classList.add(
-"click-understand-btn"
-);
-
-clickButton.type =
-"button";
-
-
-// ==================== EXPLANATION MODE ====================
-
-let explanationMode = 0;
-
-const explanationModes = [
-
-{
-    prompt:
-        "Re-explain the same concept in extremely simple language for a beginner student. Do not repeat the previous explanation word-for-word. Make it easier to understand.",
-
-    button:
-        "💡 Give me an example"
-},
-
-{
-    prompt:
-        "Explain the same concept using a very simple real-life example. Clearly connect the example to the concept.",
-
-    button:
-        "🧠 Give me an analogy"
-},
-
-{
-    prompt:
-        "Explain the same concept using an easy analogy that a student can remember.",
-
-    button:
-        "📌 Explain step by step"
-},
-
-{
-    prompt:
-        "Explain the same concept step by step. Keep every step short, clear and easy for a student.",
-
-    button:
-        "🔄 Explain simply again"
-}
-
-];
-
-
-// ==================== BUTTON CLICK ====================
-
-clickButton.addEventListener(
-"click",
-function () {
-
-    const mode =
-        explanationModes[
-            explanationMode %
-            explanationModes.length
-        ];
-
-    explanationMode++;
-
-
-    // ==================== SHOW TYPING ====================
-
-    const typingElement =
-        document.createElement("p");
-
-    typingElement.classList.add(
-        "noxi-message",
-        "typing-message"
-    );
-
-    typingElement.innerHTML = `
-        <span class="typing-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-        </span>
-    `;
-
-    chatMessages.appendChild(
-        typingElement
-    );
-
-    scrollChatToBottom();
-
-
-    // ==================== SEND RE-EXPLANATION ====================
-
-    fetch(
-        "http://127.0.0.1:5001/ask",
-        {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type":
-                    "application/json"
-            },
-
-            body: JSON.stringify({
-
-                message:
-                    mode.prompt +
-                    "\n\nThe student originally asked:\n" +
-                    message
-
-            })
-
-        }
-    )
-
-
-    // ==================== GET NEW EXPLANATION ====================
-
-    .then(response => {
-
-        if (!response.ok) {
-            throw new Error(
-                "Backend response error"
-            );
-        }
-
-        return response.json();
-
-    })
-
-
-    .then(data => {
-
-        typingElement.remove();
-
-
-        // ==================== NEW NOXI REPLY ====================
-
-        const newReply =
-            document.createElement("p");
-
-        newReply.classList.add(
-            "noxi-message"
-        );
-
-        newReply.innerHTML =
-            "Noxi: " +
-            formatNoxiReply(
-                data.reply
-            );
-
-        chatMessages.appendChild(
-            newReply
-        );
-
-
-        // ==================== UPDATE BUTTON TEXT ====================
-
-        clickButton.textContent =
-            mode.button;
-
-
-        // ==================== SCROLL ====================
+        chatMessages.appendChild(typing);
 
         scrollChatToBottom();
-
-
-        // ==================== SAVE ====================
-
         saveChatHistory();
 
-        saveCurrentChatToSidebar();
+        try {
 
-    })
+            const reply = await askNoxi(message);
 
+            typing.remove();
 
-    // ==================== ERROR ====================
+            addNoxiMessage(reply);
 
-    .catch(error => {
+            addExplanationButton(message);
 
-        console.error(
-            "Explain Until It Clicks Error:",
-            error
-        );
+            scrollChatToBottom();
 
-        typingElement.remove();
+            saveChatHistory();
+            saveCurrentChatToSidebar();
 
-        const errorReply =
-            document.createElement("p");
+        } catch (error) {
 
-        errorReply.classList.add(
-            "noxi-message"
-        );
+            console.error("Backend Error:", error);
 
-        errorReply.textContent =
-            "Noxi: Explanation load nahi ho payi.";
+            typing.remove();
 
-        chatMessages.appendChild(
-            errorReply
-        );
+            addNoxiMessage("Backend se connection nahi ho paya.");
 
-        scrollChatToBottom();
+            scrollChatToBottom();
+            saveChatHistory();
 
-        saveChatHistory();
-
-    });
-
-}
-);
-
-
-// ==================== SHOW BUTTON BELOW REPLY ====================
-
-chatMessages.appendChild(
-clickButton
-);
-
-scrollChatToBottom();
-
-
-// ==================== SAVE ====================
-
-saveChatHistory();
-saveCurrentChatToSidebar();
-
-    })
-
-
-    // ==================== BACKEND ERROR ====================
-
-    .catch(error => {
-
-        console.error(
-            "Backend Error:",
-            error
-        );
-
-        typingElement.remove();
-
-
-        const noxiReply =
-            document.createElement("p");
-
-        noxiReply.classList.add(
-            "noxi-message"
-        );
-
-        noxiReply.textContent =
-            "Noxi: Backend se connection nahi ho paya.";
-
-        chatMessages.appendChild(
-            noxiReply
-        );
-
-        scrollChatToBottom();
-
-        saveChatHistory();
+        }
 
     });
 
 
-    // ==================== CLEAR INPUT ====================
+    userInput.addEventListener("keydown", function (event) {
 
-    userInput.value = "";
-
-});
-
-
-
-// ==================== ENTER KEY SUPPORT ====================
-
-userInput.addEventListener(
-    "keydown",
-    function (event) {
-
-        if (event.key === "Enter") {
-
+        if (event.key === "Enter" && enterToSendEnabled) {
+            event.preventDefault();
             sendBtn.click();
-
         }
+
+    });
+
+}
+
+
+// ==================== LIBRARY STORAGE ====================
+
+function getLibraryData() {
+
+    if (!userStoragePrefix) return [];
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem(userStoragePrefix + "libraryItems") || "[]"
+        );
+
+    } catch (error) {
+
+        console.error("Library Read Error:", error);
+        return [];
 
     }
-);
+
+}
+
+
+function setLibraryData(items) {
+
+    if (!userStoragePrefix) return;
+
+    localStorage.setItem(
+        userStoragePrefix + "libraryItems",
+        JSON.stringify(items)
+    );
+
+}
+
+
+// ==================== SAVE ITEM TO LIBRARY ====================
+
+function saveItemToLibrary(item) {
+
+    if (!userStoragePrefix) {
+        alert("Please wait until your account loads.");
+        return false;
+    }
+
+    const items = getLibraryData();
+
+    items.unshift({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        title: item.title || "Untitled",
+        content: item.content || "",
+        type: item.type,
+        date: new Date().toLocaleString()
+    });
+
+    setLibraryData(items);
+
+    return true;
+
+}
 
 
 // ==================== SHORT NOTES POPUP ====================
 
-const shortNotesBtn =
-    document.getElementById(
-        "shortNotesBtn"
-    );
-
-const shortNotesModal =
-    document.getElementById(
-        "shortNotesModal"
-    );
-
-const shortNotesInput =
-    document.getElementById(
-        "shortNotesInput"
-    );
-
-const cancelShortNotesBtn =
-    document.getElementById(
-        "cancelShortNotesBtn"
-    );
-
-const generateShortNotesBtn =
-    document.getElementById(
-        "generateShortNotesBtn"
-    );
-
-
-// ==================== OPEN SHORT NOTES POPUP ====================
-
 function openShortNotesPopup() {
 
-    shortNotesModal.style.display =
-        "flex";
+    if (!shortNotesModal || !shortNotesInput) return;
 
+    shortNotesModal.style.display = "flex";
     shortNotesInput.focus();
 
 }
 
 
-// ==================== OLD SHORT NOTES BUTTON ====================
-
 if (shortNotesBtn) {
-
-    shortNotesBtn.addEventListener(
-        "click",
-        openShortNotesPopup
-    );
-
+    shortNotesBtn.addEventListener("click", openShortNotesPopup);
 }
 
 
-// ==================== SIDEBAR SHORT NOTES BUTTON ====================
-
 const sidebarShortNotesBtn =
-    document.getElementById(
-        "sidebarShortNotesBtn"
-    );
+    document.getElementById("sidebarShortNotesBtn");
 
 if (sidebarShortNotesBtn) {
 
-    sidebarShortNotesBtn.addEventListener(
-        "click",
-        function () {
+    sidebarShortNotesBtn.addEventListener("click", function () {
 
-            openShortNotesPopup();
+        openShortNotesPopup();
+        closeSidebar();
 
-            closeSidebar();
-
-        }
-    );
+    });
 
 }
 
-
-// ==================== CLOSE POPUP ====================
 
 if (cancelShortNotesBtn) {
 
-    cancelShortNotesBtn.addEventListener(
-        "click",
-        function () {
+    cancelShortNotesBtn.addEventListener("click", function () {
 
-            shortNotesModal.style.display =
-                "none";
+        shortNotesModal.style.display = "none";
 
-        }
-    );
+    });
 
 }
 
 
-// ==================== MAKE SHORT NOTES ====================
+// ==================== GENERATE SHORT NOTES ====================
 
 if (generateShortNotesBtn) {
 
-    generateShortNotesBtn.addEventListener(
-        "click",
-        function () {
+    generateShortNotesBtn.addEventListener("click", async function () {
 
-            const text =
-                shortNotesInput.value.trim();
+        const text = shortNotesInput.value.trim();
 
-            if (text === "") return;
+        if (!text || !userStoragePrefix) return;
 
+        shortNotesModal.style.display = "none";
 
-            // ==================== CLOSE POPUP ====================
+        const userMessage = document.createElement("p");
 
-            shortNotesModal.style.display =
-                "none";
+        userMessage.className = "user-message";
+        userMessage.textContent = "You: Make short notes";
 
+        chatMessages.appendChild(userMessage);
 
-            // ==================== SHOW USER MESSAGE ====================
+        const typing = createTypingIndicator("Making short notes");
 
-            const userMessage =
-                document.createElement("p");
+        chatMessages.appendChild(typing);
 
-            userMessage.classList.add(
-                "user-message"
-            );
+        scrollChatToBottom();
 
-            userMessage.textContent =
-                "You: Make short notes";
+        try {
 
-            chatMessages.appendChild(
-                userMessage
-            );
+            const response = await fetch(API_URL + "/short-notes", {
 
+                method: "POST",
 
-            // ==================== TYPING INDICATOR ====================
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-            const typingElement =
-                document.createElement("p");
+                body: JSON.stringify({ text })
 
-            typingElement.classList.add(
-                "noxi-message",
-                "typing-message"
-            );
+            });
 
-            typingElement.innerHTML = `
-                <span class="typing-label">
-                    Making short notes
-                </span>
+            if (!response.ok) {
+                throw new Error("Short notes request failed");
+            }
 
-                <span class="typing-dots">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </span>
+            const data = await response.json();
+
+            if (!data.reply) {
+                throw new Error("Empty short notes reply");
+            }
+
+            typing.remove();
+
+            addNoxiMessage(data.reply);
+
+            // ==================== SAVE SHORT NOTES BUTTON ====================
+
+            const saveShortNoteBtn = document.createElement("button");
+
+            saveShortNoteBtn.textContent = "☆ Save to Library";
+            saveShortNoteBtn.className = "save-short-note-btn";
+            saveShortNoteBtn.type = "button";
+
+            saveShortNoteBtn.style.cssText = `
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                position: relative;
+                z-index: 10;
+                margin: 12px;
+                padding: 10px 18px;
+                color: white;
+                background: #7657e8;
+                border: 1px solid #a78bfa;
+                border-radius: 9px;
+                cursor: pointer;
             `;
 
-            chatMessages.appendChild(
-                typingElement
-            );
+            saveShortNoteBtn.addEventListener("click", function () {
+
+                const saved = saveItemToLibrary({
+
+                    title: text.slice(0, 40) || "Short Notes",
+                    content: data.reply,
+                    type: "short"
+
+                });
+
+                if (!saved) return;
+
+                saveShortNoteBtn.textContent = "✓ Saved";
+                saveShortNoteBtn.disabled = true;
+
+            });
+
+            chatMessages.appendChild(saveShortNoteBtn);
 
             scrollChatToBottom();
 
+            saveChatHistory();
+            saveCurrentChatToSidebar();
 
-            // ==================== SEND TO BACKEND ====================
+        } catch (error) {
 
-            fetch(
-                "http://127.0.0.1:5001/short-notes",
-                {
+            console.error("Short Notes Error:", error);
+
+            typing.remove();
+
+            addNoxiMessage("Short notes banane me problem hui.");
+
+            scrollChatToBottom();
+            saveChatHistory();
+
+        }
+
+    });
+
+}
+
+
+// ==================== CHAT ACTION POPUP ====================
+
+let chatActionMode = null;
+let chatActionChatId = null;
+
+
+function openChatActionPopup(mode, chat) {
+
+    if (!chatActionOverlay) return;
+
+    chatActionMode = mode;
+    chatActionChatId = chat.id;
+
+    if (mode === "rename") {
+
+        chatActionIcon.textContent = "✏️";
+        chatActionTitle.textContent = "Rename Chat";
+        chatActionText.textContent = "Enter a new name for this chat.";
+
+        chatActionInput.value = chat.title || "New Chat";
+        chatActionInput.style.display = "block";
+
+        chatActionConfirm.textContent = "Rename";
+        chatActionConfirm.classList.remove("delete-action");
+
+    }
+
+    if (mode === "delete") {
+
+        chatActionIcon.textContent = "🗑️";
+        chatActionTitle.textContent = "Delete Chat";
+        chatActionText.textContent = "Are you sure you want to delete this chat?";
+
+        chatActionInput.value = "";
+        chatActionInput.style.display = "none";
+
+        chatActionConfirm.textContent = "Delete";
+        chatActionConfirm.classList.add("delete-action");
+
+    }
+
+    chatActionOverlay.style.display = "flex";
+
+    if (mode === "rename") {
+        chatActionInput.focus();
+        chatActionInput.select();
+    }
+
+}
+
+
+function closeChatActionPopup() {
+
+    if (chatActionOverlay) {
+        chatActionOverlay.style.display = "none";
+    }
+
+    chatActionMode = null;
+    chatActionChatId = null;
+
+}
+
+
+if (chatActionCancel) {
+
+    chatActionCancel.addEventListener("click", closeChatActionPopup);
+
+}
+
+
+if (chatActionConfirm) {
+
+    chatActionConfirm.addEventListener("click", function () {
+
+        const chats = getSavedChats();
+
+        const targetChat = chats.find(
+            chat => chat.id === chatActionChatId
+        );
+
+        if (!targetChat) {
+            closeChatActionPopup();
+            return;
+        }
+
+        if (chatActionMode === "rename") {
+
+            const newTitle = chatActionInput.value.trim();
+
+            if (!newTitle) {
+                chatActionInput.focus();
+                return;
+            }
+
+            targetChat.title = newTitle;
+
+        }
+
+        if (chatActionMode === "delete") {
+
+            const index = chats.findIndex(
+                chat => chat.id === chatActionChatId
+            );
+
+            if (index !== -1) {
+                chats.splice(index, 1);
+            }
+
+            if (chatActionChatId === currentChatId) {
+
+                currentChatId = null;
+
+                localStorage.removeItem(
+                    userStoragePrefix + "currentChatId"
+                );
+
+                localStorage.removeItem(
+                    userStoragePrefix + "chatHistory"
+                );
+
+                chatMessages.innerHTML = "";
+
+            }
+
+        }
+
+        chats.forEach(chat => {
+            chat.active = chat.id === currentChatId;
+        });
+
+        setSavedChats(chats);
+
+        closeChatActionPopup();
+        loadRecentChats();
+
+    });
+
+}
+
+
+if (chatActionInput) {
+
+    chatActionInput.addEventListener("keydown", function (event) {
+
+        if (event.key === "Enter" && chatActionMode === "rename") {
+            event.preventDefault();
+            chatActionConfirm.click();
+        }
+
+        if (event.key === "Escape") {
+            closeChatActionPopup();
+        }
+
+    });
+
+}
+
+
+if (chatActionOverlay) {
+
+    chatActionOverlay.addEventListener("click", function (event) {
+
+        if (event.target === chatActionOverlay) {
+            closeChatActionPopup();
+        }
+
+    });
+
+}
+
+// ==================== PINNED CHATS ====================
+
+const pinnedChatsList = document.getElementById("pinnedChatsList");
+
+
+function renderPinnedChats() {
+
+    if (!pinnedChatsList) return;
+
+    pinnedChatsList.innerHTML = "";
+
+    const pinnedChats = getSavedChats().filter(chat => chat.pinned);
+
+    if (pinnedChats.length === 0) {
+
+        pinnedChatsList.innerHTML = `
+            <div class="sidebar-empty-text">
+                Your pinned chats will appear here
+            </div>
+        `;
+
+        return;
+
+    }
+
+    pinnedChats.forEach(chat => {
+
+        const item = document.createElement("div");
+        item.className = "recent-chat-item pinned-chat-item";
+
+        if (chat.id === currentChatId) {
+            item.classList.add("active-chat");
+        }
+
+        const title = document.createElement("div");
+        title.className = "recent-chat-title";
+        title.textContent = "⌖ " + (chat.title || "New Chat");
+
+        const unpinBtn = document.createElement("button");
+        unpinBtn.type = "button";
+        unpinBtn.className = "chat-options-btn pinned-unpin-btn";
+        unpinBtn.textContent = "⋮";
+        unpinBtn.title = "Unpin chat";
+
+        unpinBtn.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            const chats = getSavedChats();
+            const target = chats.find(saved => saved.id === chat.id);
+
+            if (!target) return;
+
+            target.pinned = false;
+
+            setSavedChats(chats);
+
+            loadRecentChats();
+
+        });
+
+        item.appendChild(title);
+        item.appendChild(unpinBtn);
+
+        item.addEventListener("click", async function () {
+
+            currentChatId = chat.id;
+
+            localStorage.setItem(
+                userStoragePrefix + "currentChatId",
+                currentChatId
+            );
+
+            const chats = getSavedChats();
+
+            chats.forEach(saved => {
+                saved.active = saved.id === currentChatId;
+            });
+
+            setSavedChats(chats);
+
+            chatMessages.innerHTML = chat.messages || "";
+
+            saveChatHistory();
+            scrollChatToBottom();
+
+            const backendMessages = [];
+
+            chatMessages.querySelectorAll("p").forEach(element => {
+
+                const messageText = element.textContent.trim();
+
+                if (messageText.startsWith("You: ")) {
+
+                    backendMessages.push({
+                        role: "user",
+                        text: messageText.replace("You: ", "")
+                    });
+
+                } else if (messageText.startsWith("Noxi: ")) {
+
+                    backendMessages.push({
+                        role: "model",
+                        text: messageText.replace("Noxi: ", "")
+                    });
+
+                }
+
+            });
+
+            try {
+
+                await fetch(API_URL + "/load-chat", {
 
                     method: "POST",
 
@@ -954,445 +1070,27 @@ if (generateShortNotesBtn) {
                     },
 
                     body: JSON.stringify({
-                        text: text
+                        messages: backendMessages
                     })
 
-                }
-            )
+                });
 
+            } catch (error) {
 
-            // ==================== GET SHORT NOTES ====================
-
-            .then(response =>
-                response.json()
-            )
-
-            .then(data => {
-
-                typingElement.remove();
-
-
-                const noxiReply =
-                    document.createElement("p");
-
-                noxiReply.classList.add(
-                    "noxi-message"
-                );
-
-                noxiReply.innerHTML =
-                    "Noxi: " +
-                    formatNoxiReply(
-                        data.reply
-                    );
-
-                chatMessages.appendChild(
-                    noxiReply
-                );
-
-                scrollChatToBottom();
-
-                saveChatHistory();
-
-            })
-
-
-            // ==================== ERROR ====================
-
-            .catch(error => {
-
-                console.error(
-                    "Short Notes Error:",
-                    error
-                );
-
-                typingElement.remove();
-
-
-                const noxiReply =
-                    document.createElement("p");
-
-                noxiReply.classList.add(
-                    "noxi-message"
-                );
-
-                noxiReply.textContent =
-                    "Noxi: Short notes banane me problem hui.";
-
-                chatMessages.appendChild(
-                    noxiReply
-                );
-
-                scrollChatToBottom();
-
-                saveChatHistory();
-
-            });
-
-        }
-    );
-
-}
-
-// ==================== RECENT CHATS ====================
-
-const recentChatsList =
-    document.getElementById(
-        "recentChatsList"
-    );
-
-
-// ==================== CHAT ACTION POPUP ====================
-
-const chatActionOverlay =
-    document.getElementById(
-        "chatActionOverlay"
-    );
-
-const chatActionIcon =
-    document.getElementById(
-        "chatActionIcon"
-    );
-
-const chatActionTitle =
-    document.getElementById(
-        "chatActionTitle"
-    );
-
-const chatActionText =
-    document.getElementById(
-        "chatActionText"
-    );
-
-const chatActionInput =
-    document.getElementById(
-        "chatActionInput"
-    );
-
-const chatActionCancel =
-    document.getElementById(
-        "chatActionCancel"
-    );
-
-const chatActionConfirm =
-    document.getElementById(
-        "chatActionConfirm"
-    );
-
-let chatActionMode = null;
-let chatActionChatId = null;
-
-
-// ==================== OPEN POPUP ====================
-
-function openChatActionPopup(
-    mode,
-    chat
-) {
-
-    chatActionMode = mode;
-    chatActionChatId = chat.id;
-
-    if (mode === "rename") {
-
-        chatActionIcon.textContent = "✏️";
-
-        chatActionTitle.textContent =
-            "Rename Chat";
-
-        chatActionText.textContent =
-            "Enter a new name for this chat.";
-
-        chatActionInput.value =
-            chat.title || "New Chat";
-
-        chatActionInput.style.display =
-            "block";
-
-        chatActionConfirm.textContent =
-            "Rename";
-
-        chatActionConfirm.classList.remove(
-            "delete-action"
-        );
-
-    }
-
-    if (mode === "delete") {
-
-        chatActionIcon.textContent = "🗑️";
-
-        chatActionTitle.textContent =
-            "Delete Chat";
-
-        chatActionText.textContent =
-            "Are you sure you want to delete this chat?";
-
-        chatActionInput.value = "";
-
-        chatActionInput.style.display =
-            "none";
-
-        chatActionConfirm.textContent =
-            "Delete";
-
-        chatActionConfirm.classList.add(
-            "delete-action"
-        );
-
-    }
-
-    chatActionOverlay.style.display =
-        "flex";
-
-    if (mode === "rename") {
-
-        setTimeout(function () {
-
-            chatActionInput.focus();
-            chatActionInput.select();
-
-        }, 50);
-
-    }
-
-}
-
-
-// ==================== CLOSE POPUP ====================
-
-function closeChatActionPopup() {
-
-    chatActionOverlay.style.display =
-        "none";
-
-    chatActionMode = null;
-
-    chatActionChatId = null;
-
-}
-
-
-// ==================== CANCEL POPUP ====================
-
-if (chatActionCancel) {
-
-    chatActionCancel.addEventListener(
-        "click",
-        function () {
-
-            closeChatActionPopup();
-
-        }
-    );
-
-}
-
-
-// ==================== CONFIRM POPUP ====================
-
-if (chatActionConfirm) {
-
-    chatActionConfirm.addEventListener(
-        "click",
-        function () {
-
-            const savedChats =
-                getSavedChats();
-
-            const targetChat =
-                savedChats.find(
-                    function (chat) {
-
-                        return (
-                            chat.id ===
-                            chatActionChatId
-                        );
-
-                    }
-                );
-
-
-            // ==================== TARGET NOT FOUND ====================
-
-            if (!targetChat) {
-
-                closeChatActionPopup();
-
-                return;
+                console.error("Pinned Chat Load Error:", error);
 
             }
-
-
-            // ==================== RENAME ====================
-
-            if (
-                chatActionMode ===
-                "rename"
-            ) {
-
-                const newTitle =
-                    chatActionInput.value.trim();
-
-                if (!newTitle) {
-
-                    chatActionInput.focus();
-
-                    return;
-
-                }
-
-                targetChat.title =
-                    newTitle;
-
-            }
-
-
-            // ==================== DELETE ====================
-
-            if (
-                chatActionMode ===
-                "delete"
-            ) {
-
-                const targetIndex =
-                    savedChats.findIndex(
-                        function (chat) {
-
-                            return (
-                                chat.id ===
-                                chatActionChatId
-                            );
-
-                        }
-                    );
-
-                if (targetIndex !== -1) {
-
-                    savedChats.splice(
-                        targetIndex,
-                        1
-                    );
-
-                }
-
-
-                // ==================== CURRENT CHAT ====================
-
-                if (
-                    chatActionChatId ===
-                    currentChatId
-                ) {
-
-                    currentChatId = null;
-
-                    localStorage.removeItem(
-                        userStoragePrefix +
-                        "currentChatId"
-                    );
-
-                    chatMessages.innerHTML =
-                        "";
-
-                    localStorage.removeItem(
-                        userStoragePrefix +
-                        "chatHistory"
-                    );
-
-                }
-
-            }
-
-
-            // ==================== FIX ACTIVE STATES ====================
-
-            savedChats.forEach(
-                function (chat) {
-
-                    chat.active =
-                        chat.id ===
-                        currentChatId;
-
-                }
-            );
-
-
-            setSavedChats(
-                savedChats
-            );
-
-            closeChatActionPopup();
 
             loadRecentChats();
+            closeSidebar();
 
-        }
-    );
+        });
 
-}
+        pinnedChatsList.appendChild(item);
 
-
-// ==================== INPUT KEYBOARD ====================
-
-if (chatActionInput) {
-
-    chatActionInput.addEventListener(
-        "keydown",
-        function (event) {
-
-            if (
-                event.key ===
-                "Enter"
-            ) {
-
-                event.preventDefault();
-
-                if (
-                    chatActionMode ===
-                    "rename"
-                ) {
-
-                    chatActionConfirm.click();
-
-                }
-
-            }
-
-            if (
-                event.key ===
-                "Escape"
-            ) {
-
-                closeChatActionPopup();
-
-            }
-
-        }
-    );
+    });
 
 }
-
-
-// ==================== OVERLAY CLICK ====================
-
-if (chatActionOverlay) {
-
-    chatActionOverlay.addEventListener(
-        "click",
-        function (event) {
-
-            if (
-                event.target ===
-                chatActionOverlay
-            ) {
-
-                closeChatActionPopup();
-
-            }
-
-        }
-    );
-
-}
-
 
 // ==================== LOAD RECENT CHATS ====================
 
@@ -1400,825 +1098,555 @@ function loadRecentChats() {
 
     if (!recentChatsList) return;
 
-    recentChatsList.innerHTML =
-        "";
+    recentChatsList.innerHTML = "";
 
-    const savedChats =
-        getSavedChats();
+    const chats = getSavedChats();
 
-
-    // ==================== NO CHATS ====================
-
-    if (
-        savedChats.length ===
-        0
-    ) {
+    if (chats.length === 0) {
 
         recentChatsList.innerHTML =
             "<p style='color:#718092;font-size:12px;'>No recent chats</p>";
-
+    
+        renderPinnedChats();
         return;
-
+    
     }
 
+    chats.forEach(chat => {
 
-    // ==================== CREATE CHAT ITEMS ====================
+        const chatItem = document.createElement("div");
 
-    savedChats.forEach(
-        function (chat) {
+        chatItem.className = "recent-chat-item";
 
-            const chatItem =
-                document.createElement(
-                    "div"
-                );
+        if (chat.id === currentChatId) {
+            chatItem.classList.add("active-chat");
+        }
 
-            chatItem.classList.add(
-                "recent-chat-item"
-            );
+        const title = document.createElement("div");
+        title.className = "recent-chat-title";
+        title.textContent = chat.title || "New Chat";
 
+        const date = document.createElement("div");
+        date.className = "recent-chat-date";
+        date.textContent = chat.date || "";
 
-            // ==================== ACTIVE CHAT ====================
-
-            if (
-                chat.id &&
-                chat.id ===
-                currentChatId
-            ) {
-
-                chatItem.classList.add(
-                    "active-chat"
-                );
-
-            }
+        chatItem.appendChild(title);
+        chatItem.appendChild(date);
 
 
-            // ==================== TITLE ====================
+        // ==================== OPTIONS MENU ====================
 
-            const title =
-                document.createElement(
-                    "div"
-                );
+        const optionsWrapper = document.createElement("div");
+        optionsWrapper.className = "chat-options-wrapper";
 
-            title.classList.add(
-                "recent-chat-title"
-            );
+        const optionsBtn = document.createElement("button");
+        optionsBtn.type = "button";
+        optionsBtn.className = "chat-options-btn";
+        optionsBtn.textContent = "⋮";
 
-            title.textContent =
-                chat.title ||
-                "New Chat";
+        const optionsMenu = document.createElement("div");
+        optionsMenu.className = "chat-options-menu";
+        optionsMenu.style.display = "none";
 
+        const renameBtn = document.createElement("button");
+        renameBtn.type = "button";
+        renameBtn.className = "chat-option-btn";
+        renameBtn.textContent = "✏️ Rename";
 
-            // ==================== DATE ====================
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "chat-option-btn delete-option";
+        deleteBtn.textContent = "🗑️ Delete";
 
-            const date =
-                document.createElement(
-                    "div"
-                );
+        // ==================== PIN / UNPIN BUTTON ====================
 
-            date.classList.add(
-                "recent-chat-date"
-            );
+const pinBtn = document.createElement("button");
 
-            date.textContent =
-                chat.date ||
-                "";
+pinBtn.type = "button";
+pinBtn.className = "chat-option-btn";
+pinBtn.textContent = chat.pinned ? "⌖ Unpin Chat" : "⌖ Pin Chat";
 
+pinBtn.addEventListener("click", function (event) {
 
-            chatItem.appendChild(
-                title
-            );
+    event.stopPropagation();
 
-            chatItem.appendChild(
-                date
-            );
+    const chats = getSavedChats();
+    const target = chats.find(saved => saved.id === chat.id);
 
+    if (!target) return;
 
-            // ==================== OPTIONS WRAPPER ====================
+    target.pinned = !target.pinned;
 
-            const optionsWrapper =
-                document.createElement(
-                    "div"
-                );
+    setSavedChats(chats);
 
-            optionsWrapper.classList.add(
-                "chat-options-wrapper"
-            );
+    loadRecentChats();
 
+});
 
-            // ==================== THREE DOT BUTTON ====================
+        renameBtn.addEventListener("click", function (event) {
 
-            const optionsBtn =
-                document.createElement(
-                    "button"
-                );
+            event.stopPropagation();
+            optionsMenu.style.display = "none";
 
-            optionsBtn.type =
-                "button";
+            openChatActionPopup("rename", chat);
 
-            optionsBtn.classList.add(
-                "chat-options-btn"
-            );
+        });
 
-            optionsBtn.innerHTML =
-                "⋮";
+        deleteBtn.addEventListener("click", function (event) {
 
+            event.stopPropagation();
+            optionsMenu.style.display = "none";
 
-            // ==================== OPTIONS MENU ====================
+            openChatActionPopup("delete", chat);
 
-            const optionsMenu =
-                document.createElement(
-                    "div"
-                );
+        });
 
-            optionsMenu.classList.add(
-                "chat-options-menu"
-            );
+        optionsBtn.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            document.querySelectorAll(".chat-options-menu").forEach(menu => {
+                if (menu !== optionsMenu) menu.style.display = "none";
+            });
 
             optionsMenu.style.display =
-                "none";
+                optionsMenu.style.display === "block" ? "none" : "block";
+
+        });
+
+        optionsMenu.appendChild(renameBtn);
+        optionsMenu.appendChild(pinBtn);
+        optionsMenu.appendChild(deleteBtn);
+
+        optionsWrapper.appendChild(optionsBtn);
+        optionsWrapper.appendChild(optionsMenu);
+
+        chatItem.appendChild(optionsWrapper);
 
 
-            // ==================== RENAME BUTTON ====================
+        // ==================== OPEN CHAT ====================
 
-            const renameBtn =
-                document.createElement(
-                    "button"
-                );
+        chatItem.addEventListener("click", async function (event) {
 
-            renameBtn.type =
-                "button";
+            if (event.target.closest(".chat-options-wrapper")) return;
 
-            renameBtn.classList.add(
-                "chat-option-btn"
+            currentChatId = chat.id;
+
+            localStorage.setItem(
+                userStoragePrefix + "currentChatId",
+                currentChatId
             );
 
-            renameBtn.innerHTML =
-                "✏️ Rename";
+            const allChats = getSavedChats();
 
+            allChats.forEach(savedChat => {
+                savedChat.active = savedChat.id === currentChatId;
+            });
 
-            // ==================== DELETE BUTTON ====================
+            setSavedChats(allChats);
 
-            const deleteBtn =
-                document.createElement(
-                    "button"
-                );
+            chatMessages.innerHTML = chat.messages || "";
 
-            deleteBtn.type =
-                "button";
+            saveChatHistory();
+            scrollChatToBottom();
 
-            deleteBtn.classList.add(
-                "chat-option-btn",
-                "delete-option"
-            );
+            const backendMessages = [];
 
-            deleteBtn.innerHTML =
-                "🗑️ Delete";
+            chatMessages.querySelectorAll("p").forEach(element => {
 
+                const messageText = element.textContent.trim();
 
-            // ==================== RENAME CLICK ====================
+                if (messageText.startsWith("You: ")) {
 
-            renameBtn.addEventListener(
-                "click",
-                function (event) {
+                    backendMessages.push({
+                        role: "user",
+                        text: messageText.replace("You: ", "")
+                    });
 
-                    event.stopPropagation();
+                } else if (messageText.startsWith("Noxi: ")) {
 
-                    optionsMenu.style.display =
-                        "none";
-
-                    openChatActionPopup(
-                        "rename",
-                        chat
-                    );
+                    backendMessages.push({
+                        role: "model",
+                        text: messageText.replace("Noxi: ", "")
+                    });
 
                 }
-            );
 
+            });
 
-            // ==================== DELETE CLICK ====================
+            try {
 
-            deleteBtn.addEventListener(
-                "click",
-                function (event) {
-
-                    event.stopPropagation();
-
-                    optionsMenu.style.display =
-                        "none";
-
-                    openChatActionPopup(
-                        "delete",
-                        chat
-                    );
-
-                }
-            );
-
-
-            // ==================== THREE DOT CLICK ====================
-
-            optionsBtn.addEventListener(
-                "click",
-                function (event) {
-
-                    event.stopPropagation();
-
-                    document
-                        .querySelectorAll(
-                            ".chat-options-menu"
-                        )
-                        .forEach(
-                            function (menu) {
-
-                                if (
-                                    menu !==
-                                    optionsMenu
-                                ) {
-
-                                    menu.style.display =
-                                        "none";
-
-                                }
-
-                            }
-                        );
-
-                    const isOpen =
-                        optionsMenu.style.display ===
-                        "block";
-
-                    optionsMenu.style.display =
-                        isOpen
-                            ? "none"
-                            : "block";
-
-                }
-            );
-
-
-            // ==================== BUILD MENU ====================
-
-            optionsMenu.appendChild(
-                renameBtn
-            );
-
-            optionsMenu.appendChild(
-                deleteBtn
-            );
-
-            optionsWrapper.appendChild(
-                optionsBtn
-            );
-
-            optionsWrapper.appendChild(
-                optionsMenu
-            );
-
-            chatItem.appendChild(
-                optionsWrapper
-            );
-
-
-            // ==================== OPEN CHAT ====================
-
-            chatItem.addEventListener(
-                "click",
-                function () {
-
-                    currentChatId =
-                        chat.id;
-
-                    localStorage.setItem(
-                        userStoragePrefix +
-                        "currentChatId",
-                        currentChatId
-                    );
-
-
-                    // ==================== ACTIVE FLAGS ====================
-
-                    const allChats =
-                        getSavedChats();
-
-                    allChats.forEach(
-                        function (savedChat) {
-
-                            savedChat.active =
-                                savedChat.id ===
-                                currentChatId;
-
-                        }
-                    );
-
-                    setSavedChats(
-                        allChats
-                    );
-
-
-                    // ==================== LOAD CHAT ====================
-
-                    chatMessages.innerHTML =
-                        chat.messages || "";
-
-                    saveChatHistory();
-
-                    scrollChatToBottom();
-
-
-                    // ==================== LOAD BACKEND MEMORY ====================
-
-                    const chatElements =
-                        chatMessages.querySelectorAll(
-                            "p"
-                        );
-
-                    const backendMessages =
-                        [];
-
-
-                    chatElements.forEach(
-                        function (element) {
-
-                            const text =
-                                element.textContent.trim();
-
-
-                            if (
-                                text.startsWith(
-                                    "You: "
-                                )
-                            ) {
-
-                                backendMessages.push({
-                                    role: "user",
-                                    text: text.replace(
-                                        "You: ",
-                                        ""
-                                    )
-                                });
-
-                            }
-
-                            else if (
-                                text.startsWith(
-                                    "Noxi: "
-                                )
-                            ) {
-
-                                backendMessages.push({
-                                    role: "model",
-                                    text: text.replace(
-                                        "Noxi: ",
-                                        ""
-                                    )
-                                });
-
-                            }
-
-                        }
-                    );
-
-
-                    fetch(
-                        "http://127.0.0.1:5001/load-chat",
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json"
-                            },
-
-                            body: JSON.stringify({
-                                messages:
-                                    backendMessages
-                            })
-
-                        }
-                    )
-
-                    .then(
-                        response =>
-                            response.json()
-                    )
-
-                    .then(
-                        data => {
-
-                            console.log(
-                                "Chat memory loaded:",
-                                data.reply
-                            );
-
-                        }
-                    )
-
-                    .catch(
-                        error => {
-
-                            console.error(
-                                "Load Chat Error:",
-                                error
-                            );
-
-                        }
-                    );
-
-
-                    // ==================== REFRESH SIDEBAR ====================
-
-                    loadRecentChats();
-
-                }
-            );
-
-
-            recentChatsList.appendChild(
-                chatItem
-            );
-
-        }
-    );
-
-}
-
-
-// ==================== CLOSE OPTIONS WHEN CLICKING OUTSIDE ====================
-
-document.addEventListener(
-    "click",
-    function () {
-
-        document
-            .querySelectorAll(
-                ".chat-options-menu"
-            )
-            .forEach(
-                function (menu) {
-
-                    menu.style.display =
-                        "none";
-
-                }
-            );
-
-    }
-);
-
-
-// ==================== END RECENT CHATS ====================
-
-
-// ==================== NEW CHAT ====================
-
-const newChatBtn =
-    document.getElementById(
-        "sidebarNewChatBtn"
-    );
-
-
-if (newChatBtn) {
-
-    newChatBtn.addEventListener(
-        "click",
-        function () {
-
-            const confirmNewChat =
-                confirm(
-                    "Start a new chat? Current conversation will be cleared."
-                );
-
-            if (!confirmNewChat) return;
-
-
-            // ==================== SAVE CURRENT CHAT ====================
-
-            if (
-                chatMessages.innerHTML.trim() !== ""
-            ) {
-
-                saveCurrentChatToSidebar();
-
-            }
-
-
-            // ==================== CLEAR CURRENT CHAT ID ====================
-
-            currentChatId =
-                null;
-
-                localStorage.removeItem(
-                    userStoragePrefix + "currentChatId"
-                );
-
-
-            // ==================== REMOVE ACTIVE STATE FROM ALL CHATS ====================
-
-            const savedChats =
-                getSavedChats();
-
-            savedChats.forEach(
-                function (chat) {
-
-                    chat.active =
-                        false;
-
-                }
-            );
-
-            setSavedChats(
-                savedChats
-            );
-
-
-            // ==================== CLEAR FRONTEND CHAT ====================
-
-            chatMessages.innerHTML =
-                "";
-
-            localStorage.removeItem(
-                "noxiChatHistory"
-            );
-
-
-            // ==================== CLEAR BACKEND MEMORY ====================
-
-            fetch(
-                "http://127.0.0.1:5001/new-chat",
-                {
+                const response = await fetch(API_URL + "/load-chat", {
 
                     method: "POST",
 
                     headers: {
-                        "Content-Type":
-                            "application/json"
-                    }
+                        "Content-Type": "application/json"
+                    },
 
+                    body: JSON.stringify({
+                        messages: backendMessages
+                    })
+
+                });
+
+                if (!response.ok) {
+                    throw new Error("Chat memory load failed");
                 }
-            )
 
-            .catch(error => {
+                const data = await response.json();
 
-                console.error(
-                    "New Chat Error:",
-                    error
-                );
+                console.log("Chat memory loaded:", data.reply);
 
-            });
+            } catch (error) {
 
+                console.error("Load Chat Error:", error);
 
-            // ==================== REFRESH SIDEBAR ====================
+            }
 
             loadRecentChats();
 
+        });
 
-            // ==================== CLOSE SIDEBAR ====================
+        recentChatsList.appendChild(chatItem);
 
-            closeSidebar();
-
-        }
-    );
+    });
+    renderPinnedChats();
 
 }
 
 
-// ==================== NOXI MARKDOWN ====================
+// ==================== CLOSE MENUS OUTSIDE CLICK ====================
 
-function formatNoxiReply(text) {
+document.addEventListener("click", function () {
 
-    // ==================== ESCAPE HTML ====================
+    document.querySelectorAll(".chat-options-menu").forEach(menu => {
+        menu.style.display = "none";
+    });
 
-    text = text
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-        .replace(
-            /</g,
-            "&lt;"
-        )
-        .replace(
-            />/g,
-            "&gt;"
+});
+
+
+// ==================== NEW CHAT ====================
+
+const newChatBtn = document.getElementById("sidebarNewChatBtn");
+
+if (newChatBtn) {
+
+    newChatBtn.addEventListener("click", async function () {
+
+        if (!confirm("Start a new chat? Current conversation will be cleared.")) {
+            return;
+        }
+
+        if (chatMessages.innerHTML.trim() !== "") {
+            saveCurrentChatToSidebar();
+        }
+
+        currentChatId = null;
+
+        localStorage.removeItem(
+            userStoragePrefix + "currentChatId"
         );
 
+        const chats = getSavedChats();
 
-    // ==================== HEADINGS ====================
+        chats.forEach(chat => {
+            chat.active = false;
+        });
 
-    text = text.replace(
-        /^### (.*)$/gm,
-        "<h3>$1</h3>"
-    );
+        setSavedChats(chats);
 
-    text = text.replace(
-        /^## (.*)$/gm,
-        "<h2>$1</h2>"
-    );
+        chatMessages.innerHTML = "";
 
+        localStorage.removeItem(
+            userStoragePrefix + "chatHistory"
+        );
 
-    // ==================== BOLD ====================
+        loadRecentChats();
 
-    text = text.replace(
-        /\*\*(.*?)\*\*/g,
-        "<strong>$1</strong>"
-    );
+        closeSidebar();
 
+        try {
 
-    // ==================== BULLETS ====================
+            await fetch(API_URL + "/new-chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
 
-    text = text.replace(
-        /^[-•] (.*)$/gm,
-        "<li>$1</li>"
-    );
+        } catch (error) {
 
-
-    text = text.replace(
-        /(<li>.*<\/li>)/gs,
-        "<ul>$1</ul>"
-    );
-
-
-    // ==================== NEW LINES ====================
-
-    text = text.replace(
-        /\n/g,
-        "<br>"
-    );
-
-
-    return text;
-
-}
-
-
-// ==================== AUTO SCROLL CHAT ====================
-
-function scrollChatToBottom() {
-
-    requestAnimationFrame(
-        function () {
-
-            chatMessages.scrollTop =
-                chatMessages.scrollHeight;
+            console.error("New Chat Error:", error);
 
         }
-    );
+
+    });
 
 }
 
 
 // ==================== SIDEBAR ====================
 
-const noxiSidebar =
-    document.getElementById(
-        "noxiSidebar"
-    );
-
-const openSidebarBtn =
-    document.getElementById(
-        "openSidebarBtn"
-    );
-
-const closeSidebarBtn =
-    document.getElementById(
-        "closeSidebarBtn"
-    );
-
-const sidebarOverlay =
-    document.getElementById(
-        "sidebarOverlay"
-    );
-
-
-// ==================== OPEN SIDEBAR ====================
-
 function openSidebar() {
 
-    if (noxiSidebar) {
-
-        noxiSidebar.classList.add(
-            "open"
-        );
-
-    }
-
-    if (sidebarOverlay) {
-
-        sidebarOverlay.classList.add(
-            "open"
-        );
-
-    }
+    if (noxiSidebar) noxiSidebar.classList.add("open");
+    if (sidebarOverlay) sidebarOverlay.classList.add("open");
 
 }
 
-
-// ==================== CLOSE SIDEBAR ====================
 
 function closeSidebar() {
 
-    if (noxiSidebar) {
-
-        noxiSidebar.classList.remove(
-            "open"
-        );
-
-    }
-
-    if (sidebarOverlay) {
-
-        sidebarOverlay.classList.remove(
-            "open"
-        );
-
-    }
+    if (noxiSidebar) noxiSidebar.classList.remove("open");
+    if (sidebarOverlay) sidebarOverlay.classList.remove("open");
 
 }
 
-
-// ==================== OPEN BUTTON ====================
 
 if (openSidebarBtn) {
-
-    openSidebarBtn.addEventListener(
-        "click",
-        openSidebar
-    );
-
+    openSidebarBtn.addEventListener("click", openSidebar);
 }
-
-
-// ==================== CLOSE BUTTON ====================
 
 if (closeSidebarBtn) {
-
-    closeSidebarBtn.addEventListener(
-        "click",
-        closeSidebar
-    );
-
+    closeSidebarBtn.addEventListener("click", closeSidebar);
 }
-
-
-// ==================== OVERLAY CLICK ====================
 
 if (sidebarOverlay) {
+    sidebarOverlay.addEventListener("click", closeSidebar);
+}
 
-    sidebarOverlay.addEventListener(
-        "click",
-        closeSidebar
-    );
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.key === "Escape") {
+        closeSidebar();
+    }
+
+});
+
+
+// ==================== LIBRARY ELEMENTS ====================
+
+const libraryBtn = document.getElementById("libraryBtn");
+const libraryModal = document.getElementById("libraryModal");
+const closeLibraryBtn = document.getElementById("closeLibraryBtn");
+
+const myNotesTab = document.getElementById("myNotesTab");
+const shortNotesTab = document.getElementById("shortNotesTab");
+
+const myNotesPanel = document.getElementById("myNotesPanel");
+const libraryItemsContainer = document.getElementById("libraryItems");
+
+const libraryNoteTitle = document.getElementById("libraryNoteTitle");
+const libraryNoteContent = document.getElementById("libraryNoteContent");
+const saveLibraryNoteBtn = document.getElementById("saveLibraryNoteBtn");
+
+let currentLibraryTab = "notes";
+
+
+// ==================== OPEN LIBRARY ====================
+
+if (libraryBtn && libraryModal) {
+
+    libraryBtn.addEventListener("click", function () {
+
+        libraryModal.classList.remove("hidden");
+        showLibraryTab("notes");
+
+    });
 
 }
 
 
-// ==================== ESCAPE KEY ====================
+// ==================== CLOSE LIBRARY ====================
 
-document.addEventListener(
-    "keydown",
-    function (event) {
+if (closeLibraryBtn && libraryModal) {
 
-        if (event.key === "Escape") {
+    closeLibraryBtn.addEventListener("click", function () {
+        libraryModal.classList.add("hidden");
+    });
 
-            closeSidebar();
+}
 
+
+// ==================== LIBRARY TAB SWITCHING ====================
+
+function showLibraryTab(tab) {
+
+    currentLibraryTab = tab;
+
+    if (myNotesTab) {
+        myNotesTab.classList.toggle("active", tab === "notes");
+    }
+
+    if (shortNotesTab) {
+        shortNotesTab.classList.toggle("active", tab === "short");
+    }
+
+    if (myNotesPanel) {
+        myNotesPanel.style.display = tab === "notes" ? "block" : "none";
+    }
+
+    renderLibraryItems();
+
+}
+
+
+if (myNotesTab) {
+    myNotesTab.addEventListener("click", () => showLibraryTab("notes"));
+}
+
+if (shortNotesTab) {
+    shortNotesTab.addEventListener("click", () => showLibraryTab("short"));
+}
+
+
+// ==================== SAVE NORMAL NOTE ====================
+
+if (saveLibraryNoteBtn) {
+
+    saveLibraryNoteBtn.addEventListener("click", function () {
+
+        const title = libraryNoteTitle.value.trim();
+        const content = libraryNoteContent.value.trim();
+
+        if (!title || !content) {
+            alert("Please enter note title and content.");
+            return;
         }
 
+        const saved = saveItemToLibrary({
+            title,
+            content,
+            type: "notes"
+        });
+
+        if (!saved) return;
+
+        libraryNoteTitle.value = "";
+        libraryNoteContent.value = "";
+
+        renderLibraryItems();
+
+        alert("Note saved to Library!");
+
+    });
+
+}
+
+
+// ==================== RENDER LIBRARY ITEMS ====================
+
+function renderLibraryItems() {
+
+    if (!libraryItemsContainer) return;
+
+    libraryItemsContainer.innerHTML = "";
+
+    const items = getLibraryData().filter(item => {
+        return item.type === currentLibraryTab;
+    });
+
+    if (items.length === 0) {
+
+        libraryItemsContainer.textContent =
+            currentLibraryTab === "notes"
+                ? "No saved notes yet."
+                : "No saved short notes yet.";
+
+        return;
+
     }
-);
+
+    items.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "library-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.title || "Untitled";
+
+        const date = document.createElement("small");
+        date.textContent = item.date || "";
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.textContent = "View";
+
+        viewBtn.addEventListener("click", function () {
+            alert((item.title || "Untitled") + "\n\n" + (item.content || ""));
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-library-item";
+
+        deleteBtn.addEventListener("click", function () {
+
+            if (!confirm("Delete this saved item?")) return;
+
+            const updatedItems = getLibraryData().filter(savedItem => {
+                return savedItem.id !== item.id;
+            });
+
+            setLibraryData(updatedItems);
+            renderLibraryItems();
+
+        });
+
+        card.appendChild(heading);
+        card.appendChild(date);
+        card.appendChild(viewBtn);
+        card.appendChild(deleteBtn);
+
+        libraryItemsContainer.appendChild(card);
+
+    });
+
+}
+
 
 // ==================== LOGOUT ====================
 
-const logoutBtn =
-    document.getElementById("logoutBtn");
-
-
 if (logoutBtn) {
 
-    logoutBtn.addEventListener("click", async () => {
+    // Button ko visible rakhna
+    logoutBtn.style.setProperty("display", "inline-flex", "important");
+    logoutBtn.style.setProperty("visibility", "visible", "important");
+    logoutBtn.style.setProperty("opacity", "1", "important");
+
+    logoutBtn.title = "Logout";
+    logoutBtn.setAttribute("aria-label", "Logout");
+
+    logoutBtn.addEventListener("click", async function () {
+
+        if (!currentUser) {
+            alert("Account abhi load nahi hua. Dobara try karo.");
+            return;
+        }
+
+        const confirmed = confirm("Are you sure you want to logout?");
+
+        if (!confirmed) return;
 
         try {
 
+            logoutBtn.disabled = true;
+            logoutBtn.textContent = "…";
+
             await signOut(auth);
 
-            // ==================== CLEAR CURRENT USER DATA ====================
-
-if (userStoragePrefix) {
-
-    localStorage.removeItem(
-        userStoragePrefix + "currentChatId"
-    );
-
-    localStorage.removeItem(
-        userStoragePrefix + "chatHistory"
-    );
-}
-
-            window.location.href = "/noxi-login";
+            window.location.replace("/noxi-login");
 
         } catch (error) {
 
             console.error("Logout Error:", error);
+
+            logoutBtn.disabled = false;
+            logoutBtn.textContent = "↗";
 
             alert("Logout nahi ho paya. Dobara try karo.");
 
@@ -2228,5 +1656,247 @@ if (userStoragePrefix) {
 
 }
 
+// ==================== END NOXI APP ====================
 
-// ==================== END ====================
+console.log("Noxi App JS Loaded");
+
+
+// =========================================================
+// NOXI SETTINGS + HELP + PROJECTS — FIXED
+// =========================================================
+
+// ==================== MODAL HELPERS ====================
+
+function openNoxiModal(modal) {
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    modal.style.display = "flex";
+}
+
+function closeNoxiModal(modal) {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.style.display = "none";
+}
+
+
+// ==================== SETTINGS ELEMENTS ====================
+
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsModal = document.getElementById("settingsModal");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+
+const themeSelect = document.getElementById("themeSelect");
+const enterToSendToggle = document.getElementById("enterToSendToggle");
+
+const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+const resetSettingsBtn = document.getElementById("resetSettingsBtn");
+
+
+// ==================== HELP ELEMENTS ====================
+
+const helpBtn = document.getElementById("helpBtn");
+const helpModal = document.getElementById("helpModal");
+const closeHelpBtn = document.getElementById("closeHelpBtn");
+
+
+// ==================== PROJECT ELEMENTS ====================
+
+const addProjectBtn = document.getElementById("addProjectBtn");
+const projectComingSoonModal =
+    document.getElementById("projectComingSoonModal");
+
+const closeProjectModalBtn =
+    document.getElementById("closeProjectModalBtn");
+
+const projectGotItBtn =
+    document.getElementById("projectGotItBtn");
+
+
+// ==================== SETTINGS STORAGE ====================
+
+function getNoxiSettings() {
+    if (!userStoragePrefix) return {};
+
+    try {
+        return JSON.parse(
+            localStorage.getItem(userStoragePrefix + "settings") || "{}"
+        );
+    } catch (error) {
+        console.error("Settings Error:", error);
+        return {};
+    }
+}
+
+
+// ==================== APPLY SETTINGS ====================
+
+function applyNoxiSettings(settings) {
+
+    const theme = settings.theme || "dark";
+
+    document.documentElement.dataset.theme = theme;
+
+    document.body.classList.toggle(
+        "light-theme",
+        theme === "light"
+    );
+
+    enterToSendEnabled = settings.enterToSend !== false;
+
+    if (themeSelect) themeSelect.value = theme;
+
+    if (enterToSendToggle) {
+        enterToSendToggle.checked = enterToSendEnabled;
+    }
+}
+
+
+// ==================== LOAD SETTINGS ====================
+
+function loadNoxiSettings() {
+    applyNoxiSettings(getNoxiSettings());
+}
+
+
+// ==================== OPEN SETTINGS ====================
+
+if (settingsBtn) {
+    settingsBtn.addEventListener("click", function () {
+        closeSidebar();
+        loadNoxiSettings();
+        openNoxiModal(settingsModal);
+    });
+}
+
+
+// ==================== CLOSE SETTINGS ====================
+
+if (closeSettingsBtn) {
+    closeSettingsBtn.addEventListener("click", function () {
+        closeNoxiModal(settingsModal);
+    });
+}
+
+
+// ==================== SAVE SETTINGS ====================
+
+if (saveSettingsBtn) {
+    saveSettingsBtn.addEventListener("click", function () {
+
+        if (!userStoragePrefix) return;
+
+        const settings = {
+            theme: themeSelect ? themeSelect.value : "dark",
+            enterToSend: enterToSendToggle
+                ? enterToSendToggle.checked
+                : true
+        };
+
+        localStorage.setItem(
+            userStoragePrefix + "settings",
+            JSON.stringify(settings)
+        );
+
+        applyNoxiSettings(settings);
+        closeNoxiModal(settingsModal);
+
+        alert("Settings saved!");
+    });
+}
+
+
+// ==================== RESET SETTINGS ====================
+
+if (resetSettingsBtn) {
+    resetSettingsBtn.addEventListener("click", function () {
+
+        const defaults = {
+            theme: "dark",
+            enterToSend: true
+        };
+
+        localStorage.setItem(
+            userStoragePrefix + "settings",
+            JSON.stringify(defaults)
+        );
+
+        applyNoxiSettings(defaults);
+        alert("Settings reset!");
+    });
+}
+
+
+// ==================== HELP CENTER ====================
+
+if (helpBtn) {
+    helpBtn.addEventListener("click", function () {
+        closeSidebar();
+        openNoxiModal(helpModal);
+    });
+}
+
+if (closeHelpBtn) {
+    closeHelpBtn.addEventListener("click", function () {
+        closeNoxiModal(helpModal);
+    });
+}
+
+
+// ==================== PROJECTS COMING SOON ====================
+
+if (addProjectBtn) {
+    addProjectBtn.addEventListener("click", function () {
+        closeSidebar();
+        openNoxiModal(projectComingSoonModal);
+    });
+}
+
+if (closeProjectModalBtn) {
+    closeProjectModalBtn.addEventListener("click", function () {
+        closeNoxiModal(projectComingSoonModal);
+    });
+}
+
+if (projectGotItBtn) {
+    projectGotItBtn.addEventListener("click", function () {
+        closeNoxiModal(projectComingSoonModal);
+    });
+}
+
+
+// ==================== BACKDROP CLICK ====================
+
+[settingsModal, helpModal, projectComingSoonModal].forEach(modal => {
+
+    if (!modal) return;
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeNoxiModal(modal);
+        }
+    });
+
+});
+
+
+// ==================== ESCAPE KEY ====================
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.key === "Escape") {
+        closeNoxiModal(settingsModal);
+        closeNoxiModal(helpModal);
+        closeNoxiModal(projectComingSoonModal);
+    }
+
+});
+
+
+// ==================== LOAD USER SETTINGS ====================
+
+onAuthStateChanged(auth, function (user) {
+    if (user) loadNoxiSettings();
+});
+
+console.log("Noxi Settings, Help and Projects Fixed");

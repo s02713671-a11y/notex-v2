@@ -1,503 +1,800 @@
-/* =========================================================
-   NOXI AI — CLEAN PREMIUM UI SYSTEM
-   Lightweight • Smooth • Responsive
-   ========================================================= */
-
 
 /* =========================================================
-   GLOBAL RESET
-   ========================================================= */
+   NOXI AI — PREMIUM MIDNIGHT UI
+   Theme: Midnight Navy + Electric Violet + Cyan
+========================================================= */
 
-   * {
+
+/* ==================== GLOBAL ==================== */
+
+:root {
+    --bg: #080b16;
+    --panel: #101629;
+    --panel-light: #151d33;
+    --panel-hover: #1c2742;
+
+    --border: rgba(150, 165, 210, 0.13);
+
+    --text: #f0f3ff;
+    --muted: #8993ae;
+
+    --violet: #9671ff;
+    --violet-light: #b49aff;
+    --cyan: #52d9ed;
+
+    --danger: #ff647c;
+
+    --radius: 16px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: auto;
-}
-
 body {
-    margin: 0;
-    min-height: 100vh;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
 
-    font-family:
-        Inter,
-        "Segoe UI",
-        Arial,
-        sans-serif;
+    display: flex;
 
     background:
-        radial-gradient(
-            circle at 50% -20%,
-            rgba(0, 217, 255, 0.07),
-            transparent 35%
-        ),
-        radial-gradient(
-            circle at 90% 90%,
-            rgba(0, 255, 136, 0.035),
-            transparent 30%
-        ),
-        #070b11;
+        radial-gradient(ellipse at 75% 0%, #171333 0%, transparent 42%),
+        var(--bg);
 
-    color: #e8eef5;
+    color: var(--text);
 
-    overflow-x: hidden;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+    color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
 }
 
 
-/* =========================================================
-   NOXI CONTAINER
-   ========================================================= */
+/* ==================== SIDEBAR ==================== */
 
-.noxi-container {
+.noxi-sidebar {
+    width: 275px;
+    min-width: 275px;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 20px 15px 14px;
+
+    background: rgba(12, 17, 32, 0.97);
+    border-right: 1px solid var(--border);
+
     position: relative;
+    z-index: 20;
 
-    width: min(94%, 920px);
+    transition: transform 0.25s ease;
+}
 
-    margin: 0 auto;
 
-    padding:
-        48px 0
-        40px;
+/* ==================== BRAND ==================== */
 
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 2px 5px 23px;
+}
+
+.brand-icon,
+.header-brand-icon {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 22px;
+    font-weight: 800;
+
+    color: white;
+
+    background: linear-gradient(135deg, #8b65ff, #4e7bff);
+
+    box-shadow: 0 5px 20px rgba(120, 90, 255, 0.24);
+}
+
+.brand-info {
+    flex: 1;
+}
+
+.brand-info h2 {
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+.brand-info span {
+    display: block;
+    margin-top: 3px;
+
+    font-size: 9px;
+    letter-spacing: 1.3px;
+
+    color: var(--muted);
+}
+
+.close-sidebar-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 19px;
+}
+
+
+/* ==================== NEW CHAT ==================== */
+
+.new-chat-btn {
+    width: 100%;
+    height: 43px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0 13px;
+
+    border: 1px solid rgba(163, 130, 255, 0.35);
+    border-radius: 11px;
+
+    background: linear-gradient(
+        110deg,
+        rgba(132, 92, 255, 0.2),
+        rgba(71, 133, 255, 0.09)
+    );
+
+    color: #e4dcff;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.new-chat-btn:hover {
+    background: rgba(140, 105, 255, 0.28);
+    border-color: var(--violet);
+}
+
+.new-chat-btn > span:first-child {
+    font-size: 21px;
+}
+
+.new-chat-btn small {
+    margin-left: auto;
+    color: #a8a1c7;
+    font-size: 10px;
+}
+
+
+/* ==================== SIDEBAR SECTIONS ==================== */
+
+.sidebar-section {
+    margin-top: 23px;
+}
+
+.sidebar-section-label,
+.sidebar-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 9px 9px;
+
+    color: #77829e;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.sidebar-nav-item {
+    width: 100%;
+    min-height: 39px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 11px;
+    margin-bottom: 3px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: #aab4cd;
+    text-align: left;
+    font-size: 12px;
+
+    transition: background 0.18s;
+}
+
+.sidebar-nav-item:hover,
+.sidebar-nav-item.active {
+    background: rgba(137, 105, 255, 0.12);
+    color: #e1d7ff;
+}
+
+.sidebar-nav-item.active {
+    border-color: rgba(151, 119, 255, 0.12);
+}
+
+.nav-icon {
+    width: 19px;
     text-align: center;
+    font-size: 17px;
+}
+
+.section-symbol {
+    font-size: 14px;
+    color: #737e9a;
+}
+
+.section-add-btn {
+    width: 23px;
+    height: 23px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 19px;
+}
+
+.section-add-btn:hover {
+    background: var(--panel-hover);
+    color: white;
 }
 
 
-/* =========================================================
-   HEADER
-   ========================================================= */
+/* ==================== SEARCH ==================== */
 
-.noxi-header {
+.sidebar-search {
+    height: 37px;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 21px;
+    padding: 0 11px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: #0c1222;
+
+    color: var(--muted);
+}
+
+.sidebar-search > span {
+    font-size: 20px;
+}
+
+.sidebar-search input {
+    width: 100%;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.sidebar-search input::placeholder {
+    color: #65708b;
+}
+
+
+/* ==================== CHAT HISTORY ==================== */
+
+.chat-history-section {
+    margin-top: 22px;
+}
+
+.sidebar-chat-list {
+    max-height: 170px;
+    overflow-y: auto;
+}
+
+.sidebar-empty-text {
+    padding: 5px 9px;
+
+    color: #65708b;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.recent-chat-item {
+    min-height: 37px;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 0 8px;
+    margin-bottom: 3px;
+
+    border-radius: 8px;
+
+    color: #aab4cd;
+
+    transition: background 0.15s;
+}
+
+.recent-chat-item:hover {
+    background: var(--panel-hover);
+}
+
+.recent-chat-title {
+    flex: 1;
+    min-width: 0;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    font-size: 11px;
+}
+
+.recent-chat-date {
+    display: none;
+}
+
+.chat-options-wrapper {
     position: relative;
+    flex-shrink: 0;
+}
 
-    display: flex;
+.chat-options-btn {
+    width: 25px;
+    height: 25px;
 
-    align-items: center;
-    justify-content: center;
+    border: none;
+    border-radius: 6px;
 
-    gap: 14px;
+    background: transparent;
+    color: #8792ad;
 
-    margin-bottom: 26px;
+    font-size: 17px;
+}
+
+.chat-options-btn:hover {
+    background: #303957;
+    color: white;
+}
+
+.chat-options-menu {
+    min-width: 120px;
+
+    position: absolute;
+    right: 0;
+    top: 27px;
+
+    z-index: 50;
+
+    padding: 5px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: #182139;
+
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.chat-option-btn {
+    width: 100%;
+    padding: 8px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+
+    color: #cbd3e9;
+    text-align: left;
+    font-size: 11px;
+}
+
+.chat-option-btn:hover {
+    background: #293452;
+}
+
+.chat-option-btn.delete-option {
+    color: var(--danger);
 }
 
 
-/* =========================================================
-   SIDEBAR TOGGLE
-   ========================================================= */
+/* ==================== PROJECTS ==================== */
 
-.sidebar-toggle {
-    position: fixed;
+.projects-section {
+    margin-top: 19px;
+}
 
-    left: 14px;
-    top: 16px;
+.projects-list {
+    max-height: 120px;
+    overflow-y: auto;
+}
+
+.project-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    min-height: 34px;
+    padding: 0 9px;
+
+    border-radius: 8px;
+
+    color: #aab4cd;
+    font-size: 11px;
+}
+
+.project-item:hover {
+    background: var(--panel-hover);
+}
+
+
+/* ==================== SIDEBAR BOTTOM ==================== */
+
+.sidebar-bottom {
+    margin-top: auto;
+}
+
+.sidebar-divider {
+    height: 1px;
+    margin: 12px 4px;
+
+    background: var(--border);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px 5px 2px;
+}
+
+.profile-avatar {
+    width: 35px;
+    height: 35px;
 
     display: flex;
-
     align-items: center;
     justify-content: center;
-
-    width: 40px;
-    height: 40px;
-
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.22);
 
     border-radius: 11px;
 
-    background:
-        rgba(13, 21, 30, 0.92);
+    background: linear-gradient(135deg, #6549c7, #267e9f);
 
-    color: #cbd5e1;
-
-    font-size: 19px;
-
-    cursor: pointer;
-
-    z-index: 998;
-
-    box-shadow:
-        0 6px 20px
-        rgba(0, 0, 0, 0.18);
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-.sidebar-toggle:hover {
-    background: #172431;
-
-    border-color:
-        rgba(0, 217, 255, 0.25);
-
-    color: #ffffff;
-
-    box-shadow:
-        0 6px 20px
-        rgba(0, 0, 0, 0.24);
-}
-
-
-/* =========================================================
-   NOXI LOGO
-   ========================================================= */
-
-.noxi-logo {
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 48px;
-    height: 48px;
-
-    border-radius: 15px;
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(0, 255, 136, 0.12),
-            rgba(0, 217, 255, 0.10)
-        );
-
-    border:
-        1px solid
-        rgba(125, 211, 252, 0.18);
-
-    box-shadow:
-        0 0 22px
-        rgba(0, 217, 255, 0.06),
-
-        inset 0 1px 0
-        rgba(255, 255, 255, 0.04);
-
-    font-size: 26px;
-
-    animation:
-        noxiLogoFloat
-        4s
-        ease-in-out
-        infinite;
-}
-
-@keyframes noxiLogoFloat {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-2px);
-    }
-}
-
-
-/* =========================================================
-   NOXI TITLE
-   ========================================================= */
-
-.noxi-title h1 {
-    margin: 0;
-
-    font-size:
-        clamp(30px, 5vw, 40px);
-
-    font-weight: 800;
-
-    letter-spacing: -0.8px;
-
-    background:
-        linear-gradient(
-            90deg,
-            #00ff88,
-            #00d9ff 50%,
-            #a855f7
-        );
-
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-
-    background-clip: text;
-}
-
-.noxi-title p {
-    margin: 4px 0 0;
-
-    color: #718092;
-
-    font-size: 13px;
-
-    letter-spacing: 0.2px;
-}
-
-
-/* =========================================================
-   CHAT BOX
-   ========================================================= */
-
-.chat-box {
-    position: relative;
-
-    display: flex;
-
-    flex-direction: column;
-
-    height: 70vh;
-
-    min-height: 430px;
-    max-height: 680px;
-
-    overflow: hidden;
-
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.18);
-
-    border-radius: 24px;
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(15, 23, 33, 0.97),
-            rgba(8, 13, 20, 0.99)
-        );
-
-    box-shadow:
-        0 20px 50px
-        rgba(0, 0, 0, 0.32),
-
-        inset 0 1px 0
-        rgba(255, 255, 255, 0.025);
-}
-
-
-/* =========================================================
-   CHAT TOP GLOW
-   ========================================================= */
-
-.chat-box::before {
-    content: "";
-
-    position: absolute;
-
-    top: 0;
-    left: 15%;
-
-    width: 70%;
-    height: 1px;
-
-    background:
-        linear-gradient(
-            90deg,
-            transparent,
-            rgba(0, 217, 255, 0.40),
-            transparent
-        );
-
-    opacity: 0.7;
-
-    pointer-events: none;
-}
-
-
-/* =========================================================
-   CHAT MESSAGES
-   ========================================================= */
-
-.chat-messages {
-    display: flex;
-
-    flex-direction: column;
-
-    gap: 12px;
-
-    flex: 1;
-
-    overflow-y: auto;
-
-    padding: 22px;
-
-    scrollbar-width: thin;
-
-    scrollbar-color:
-        #344252
-        transparent;
-}
-
-
-/* =========================================================
-   MESSAGE BUBBLES
-   ========================================================= */
-
-.chat-messages p {
-    width: fit-content;
-
-    max-width: 78%;
-
-    margin: 0;
-
-    padding:
-        13px 16px;
-
-    border-radius: 17px;
-
-    line-height: 1.6;
-
-    word-wrap: break-word;
-
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.17);
-
-    font-size: 14px;
-
-    animation:
-        noxiMessageIn
-        0.20s
-        ease
-        both;
-}
-
-@keyframes noxiMessageIn {
-
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-
-/* =========================================================
-   USER MESSAGE
-   ========================================================= */
-
-.user-message {
-    align-self: flex-end;
-
-    color: #f1f7fb;
-
-    background:
-        linear-gradient(
-            145deg,
-            #172331,
-            #111b27
-        );
-
-    border-color:
-        rgba(125, 211, 252, 0.14);
-
-    border-bottom-right-radius: 6px;
-
-    box-shadow:
-        0 4px 14px
-        rgba(0, 0, 0, 0.13);
-}
-
-
-/* =========================================================
-   NOXI MESSAGE
-   ========================================================= */
-
-.noxi-message {
-    align-self: flex-start;
-
-    color: #d7e0e9;
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(17, 27, 39, 0.97),
-            rgba(12, 20, 29, 0.97)
-        );
-
-    border-color:
-        rgba(0, 217, 255, 0.09);
-
-    border-bottom-left-radius: 6px;
-
-    box-shadow:
-        0 4px 15px
-        rgba(0, 0, 0, 0.10);
-}
-
-
-/* =========================================================
-   NOXI MESSAGE TEXT
-   ========================================================= */
-
-.noxi-message strong {
-    color: #ffffff;
-
+    color: white;
     font-weight: 700;
 }
 
+.profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-name {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.profile-email {
+    display: block;
+    margin-top: 3px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.logout-btn {
+    width: 29px;
+    height: 29px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+    color: #9ba7c0;
+
+    font-size: 17px;
+}
+
+.logout-btn:hover {
+    background: rgba(255, 100, 124, 0.12);
+    color: var(--danger);
+}
+
+
+/* ==================== MAIN CONTAINER ==================== */
+
+.noxi-container {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    position: relative;
+}
+
+
+/* ==================== HEADER ==================== */
+
+.noxi-header {
+    height: 76px;
+    min-height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 32px;
+
+    border-bottom: 1px solid var(--border);
+
+    background: rgba(12, 16, 31, 0.58);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-brand-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 19px;
+}
+
+.noxi-title h1 {
+    font-size: 17px;
+    letter-spacing: 0.3px;
+}
+
+.noxi-title h1 span {
+    color: var(--violet-light);
+}
+
+.noxi-title p {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.sidebar-toggle {
+    display: none;
+
+    border: none;
+    background: transparent;
+
+    color: #cbd3e9;
+    font-size: 21px;
+}
+
+.ai-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border: 1px solid rgba(82, 217, 237, 0.17);
+    border-radius: 30px;
+
+    background: rgba(82, 217, 237, 0.06);
+
+    color: #7edcea;
+    font-size: 9px;
+    letter-spacing: 0.8px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: #52d9a7;
+}
+
+
+/* ==================== CHAT WORKSPACE ==================== */
+
+.chat-workspace {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 1050px;
+
+    margin: 0 auto;
+    padding: 27px 35px 20px;
+}
+
+.chat-top-info {
+    padding-bottom: 18px;
+}
+
+.workspace-label {
+    color: var(--cyan);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.chat-top-info h2 {
+    margin-top: 6px;
+
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+}
+
+
+/* ==================== CHAT MESSAGES ==================== */
+
+.chat-messages {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 15px 5px 25px;
+
+    scroll-behavior: smooth;
+}
+
+.user-message,
+.noxi-message {
+    max-width: 82%;
+
+    padding: 14px 17px;
+    margin-bottom: 17px;
+
+    border-radius: 14px;
+
+    font-size: 13px;
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
+}
+
+.user-message {
+    margin-left: auto;
+
+    background: linear-gradient(
+        120deg,
+        rgba(117, 85, 222, 0.25),
+        rgba(71, 109, 205, 0.18)
+    );
+
+    border: 1px solid rgba(155, 130, 255, 0.19);
+
+    color: #f0edff;
+
+    border-bottom-right-radius: 4px;
+}
+
+.noxi-message {
+    margin-right: auto;
+
+    background: rgba(22, 30, 51, 0.9);
+
+    border: 1px solid var(--border);
+
+    color: #d8e0f4;
+
+    border-bottom-left-radius: 4px;
+}
+
+.noxi-message h1,
 .noxi-message h2,
 .noxi-message h3 {
-    margin:
-        9px 0;
-
-    color: #edf5fa;
+    margin: 12px 0 7px;
+    color: #c5b2ff;
 }
 
-.noxi-message ul {
-    margin: 9px 0;
+.noxi-message p {
+    margin-bottom: 9px;
+}
 
+.noxi-message ul,
+.noxi-message ol {
     padding-left: 21px;
+    margin: 8px 0;
 }
 
-.noxi-message li {
-    margin: 5px 0;
+.noxi-message strong {
+    color: #ffffff;
+}
+
+.noxi-message code {
+    padding: 2px 5px;
+    border-radius: 4px;
+
+    background: #252d49;
+    color: #8ee4ef;
 }
 
 
-/* =========================================================
-   TYPING MESSAGE
-   ========================================================= */
+/* ==================== TYPING INDICATOR ==================== */
 
 .typing-message {
     display: flex;
-
     align-items: center;
+    gap: 5px;
 
-    gap: 8px;
+    width: fit-content;
 
-    opacity: 0.75;
+    padding: 13px 17px;
+    margin-bottom: 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--panel);
 }
 
-
-/* =========================================================
-   TYPING DOTS
-   ========================================================= */
-
 .typing-dots {
-    display: inline-flex;
-
-    align-items: center;
-
-    gap: 4px;
+    display: flex;
+    gap: 5px;
 }
 
 .typing-dots span {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 
     border-radius: 50%;
+    background: var(--violet-light);
 
-    background: #7f91a3;
-
-    animation:
-        noxiTyping
-        1.2s
-        infinite
-        ease-in-out;
+    animation: typingPulse 1s infinite ease-in-out;
 }
 
 .typing-dots span:nth-child(2) {
@@ -505,1391 +802,1011 @@ body {
 }
 
 .typing-dots span:nth-child(3) {
-    animation-delay: 0.30s;
+    animation-delay: 0.3s;
 }
 
-@keyframes noxiTyping {
-
-    0%,
-    60%,
-    100% {
-        opacity: 0.3;
-
-        transform:
-            translateY(0);
+@keyframes typingPulse {
+    0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
     }
 
     30% {
         opacity: 1;
-
-        transform:
-            translateY(-3px);
+        transform: translateY(-4px);
     }
 }
 
 
-/* =========================================================
-   CHAT INPUT AREA
-   ========================================================= */
+/* ==================== CHAT INPUT ==================== */
+
+.chat-input-wrapper {
+    width: 100%;
+    padding-top: 12px;
+}
 
 .chat-input-area {
+    min-height: 59px;
+
     display: flex;
-
     align-items: center;
+    gap: 10px;
 
-    gap: 9px;
+    padding: 7px 8px 7px 17px;
 
-    margin:
-        0 16px
-        16px;
+    border: 1px solid rgba(153, 126, 255, 0.25);
+    border-radius: 15px;
 
-    padding: 7px;
+    background: #121a2e;
 
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.20);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
 
-    border-radius: 16px;
-
-    background:
-        rgba(8, 14, 21, 0.94);
-
-    box-shadow:
-        inset 0 1px 0
-        rgba(255, 255, 255, 0.025),
-
-        0 6px 20px
-        rgba(0, 0, 0, 0.14);
-
-    transition:
-        border-color 0.18s ease,
-        box-shadow 0.18s ease;
+    transition: border-color 0.2s;
 }
 
 .chat-input-area:focus-within {
-    border-color:
-        rgba(0, 217, 255, 0.28);
-
-    box-shadow:
-        0 0 0 3px
-        rgba(0, 217, 255, 0.03),
-
-        inset 0 1px 0
-        rgba(255, 255, 255, 0.025);
+    border-color: rgba(153, 126, 255, 0.7);
 }
-
-
-/* =========================================================
-   INPUT
-   ========================================================= */
 
 #userInput {
     flex: 1;
-
     min-width: 0;
-
-    padding:
-        12px 13px;
+    height: 42px;
 
     border: none;
-
     outline: none;
 
     background: transparent;
 
-    color: #e1e9f0;
-
-    font-family: inherit;
-
-    font-size: 14px;
+    color: white;
+    font-size: 13px;
 }
 
 #userInput::placeholder {
-    color: #627080;
-
-    transition:
-        color 0.18s ease;
+    color: #76819c;
 }
-
-#userInput:focus::placeholder {
-    color: #7c8997;
-}
-
-
-/* =========================================================
-   SEND BUTTON
-   ========================================================= */
 
 #sendBtn {
-    min-width: 78px;
+    height: 42px;
 
-    padding:
-        10px 17px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 
-    border:
-        1px solid
-        rgba(125, 211, 252, 0.16);
+    padding: 0 16px;
 
-    border-radius: 11px;
+    border: none;
+    border-radius: 10px;
 
-    background:
-        linear-gradient(
-            145deg,
-            #182735,
-            #121e2a
-        );
+    background: linear-gradient(110deg, #8259ed, #596df0);
 
-    color: #dce9f2;
+    color: white;
 
-    font-size: 13px;
+    font-size: 12px;
+    font-weight: 600;
 
-    font-weight: 700;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
+    transition: opacity 0.2s;
 }
 
 #sendBtn:hover {
-    border-color:
-        rgba(0, 217, 255, 0.35);
+    opacity: 0.85;
+}
 
-    background:
-        linear-gradient(
-            145deg,
-            #1d3342,
-            #162634
-        );
+#sendBtn span:last-child {
+    font-size: 15px;
+}
 
-    box-shadow:
-        0 4px 14px
-        rgba(0, 217, 255, 0.06);
+.input-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 11px 4px 0;
+
+    color: #69748f;
+    font-size: 9px;
+}
+
+.input-footer span:last-child {
+    letter-spacing: 1px;
 }
 
 
-/* =========================================================
-   EXPLAIN UNTIL IT CLICKS
-   ========================================================= */
+/* ==================== EXPLAIN BUTTON ==================== */
 
 .click-understand-btn {
-    align-self: flex-start;
+    display: inline-block;
 
-    display: inline-flex;
+    margin-top: 10px;
+    padding: 8px 12px;
 
-    align-items: center;
-    justify-content: center;
+    border: 1px solid rgba(150, 113, 255, 0.3);
+    border-radius: 8px;
 
-    margin:
-        -3px 0 4px;
+    background: rgba(150, 113, 255, 0.1);
 
-    padding:
-        8px 13px;
-
-    border:
-        1px solid
-        rgba(125, 211, 252, 0.14);
-
-    border-radius: 10px;
-
-    background:
-        rgba(17, 27, 39, 0.82);
-
-    color: #8fa4b5;
-
-    font-size: 12px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-.click-understand-btn:hover {
-    color: #d9edf5;
-
-    border-color:
-        rgba(0, 217, 255, 0.28);
-
-    background:
-        rgba(19, 34, 47, 0.96);
-
-    box-shadow:
-        0 4px 14px
-        rgba(0, 217, 255, 0.05);
-}
-
-
-/* =========================================================
-   SCROLLBAR
-   ========================================================= */
-
-.chat-messages::-webkit-scrollbar,
-.sidebar-chat-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.chat-messages::-webkit-scrollbar-track,
-.sidebar-chat-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.chat-messages::-webkit-scrollbar-thumb,
-.sidebar-chat-list::-webkit-scrollbar-thumb {
-    background: #2b3948;
-
-    border-radius: 20px;
-}
-
-.chat-messages::-webkit-scrollbar-thumb:hover,
-.sidebar-chat-list::-webkit-scrollbar-thumb:hover {
-    background: #3d4d5e;
-}
-
-
-/* =========================================================
-   SIDEBAR
-   ========================================================= */
-
-.noxi-sidebar {
-    position: fixed;
-
-    top: 0;
-    left: 0;
-
-    width: 310px;
-    height: 100vh;
-
-    padding: 20px;
-
-    background:
-        linear-gradient(
-            160deg,
-            rgba(12, 20, 29, 0.99),
-            rgba(7, 12, 18, 1)
-        );
-
-    border-right:
-        1px solid
-        rgba(100, 120, 145, 0.18);
-
-    box-shadow:
-        20px 0 45px
-        rgba(0, 0, 0, 0.30);
-
-    transform:
-        translateX(-100%);
-
-    transition:
-        transform 0.28s
-        cubic-bezier(0.22, 1, 0.36, 1);
-
-    z-index: 1000;
-}
-
-.noxi-sidebar.open {
-    transform:
-        translateX(0);
-}
-
-
-/* =========================================================
-   SIDEBAR HEADER
-   ========================================================= */
-
-.sidebar-header {
-    display: flex;
-
-    align-items: center;
-
-    justify-content: space-between;
-
-    margin-bottom: 18px;
-}
-
-.sidebar-header h2 {
-    margin: 0;
-
-    color: #e8eef5;
-
-    font-size: 18px;
-
-    letter-spacing: -0.2px;
-}
-
-
-/* =========================================================
-   CLOSE SIDEBAR
-   ========================================================= */
-
-#closeSidebarBtn {
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 34px;
-    height: 34px;
-
-    border:
-        1px solid
-        #263241;
-
-    border-radius: 9px;
-
-    background: #111a24;
-
-    color: #9aaabd;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-#closeSidebarBtn:hover {
-    color: #ffffff;
-
-    background: #182532;
-
-    border-color: #3b4c5e;
-
-    box-shadow:
-        0 3px 12px
-        rgba(0, 0, 0, 0.16);
-}
-
-
-/* =========================================================
-   SIDEBAR ACTIONS
-   ========================================================= */
-
-#sidebarNewChatBtn,
-#sidebarShortNotesBtn {
-    width: 100%;
-
-    padding:
-        11px 13px;
-
-    margin-bottom: 8px;
-
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.17);
-
-    border-radius: 11px;
-
-    background:
-        rgba(18, 27, 37, 0.88);
-
-    color: #d7e1ea;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    text-align: left;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-#sidebarNewChatBtn:hover,
-#sidebarShortNotesBtn:hover {
-    background: #182633;
-
-    border-color:
-        rgba(0, 217, 255, 0.20);
-
-    box-shadow:
-        0 4px 14px
-        rgba(0, 0, 0, 0.14);
-}
-
-
-/* =========================================================
-   SIDEBAR CHAT LIST
-   ========================================================= */
-
-.sidebar-chat-list {
-    margin-top: 16px;
-
-    max-height:
-        calc(100vh - 145px);
-
-    overflow-y: auto;
-
-    padding-right: 3px;
-}
-
-
-/* =========================================================
-   RECENT CHAT ITEM
-   ========================================================= */
-
-.recent-chat-item {
-    position: relative;
-
-    padding:
-        11px 44px
-        11px 12px;
-
-    margin-top: 7px;
-
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.13);
-
-    border-radius: 11px;
-
-    background:
-        rgba(15, 24, 34, 0.88);
-
-    color: #dce5ef;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-.recent-chat-item:hover {
-    background: #15212d;
-
-    border-color:
-        rgba(125, 211, 252, 0.18);
-
-    box-shadow:
-        0 3px 12px
-        rgba(0, 0, 0, 0.10);
-}
-
-
-/* =========================================================
-   ACTIVE CHAT
-   ========================================================= */
-
-.recent-chat-item.active-chat {
-    background:
-        linear-gradient(
-            90deg,
-            rgba(0, 217, 255, 0.08),
-            rgba(15, 27, 39, 0.95)
-        );
-
-    border-color:
-        rgba(125, 211, 252, 0.25);
-
-    box-shadow:
-        inset 3px 0 0 #63d9ff,
-
-        0 4px 16px
-        rgba(0, 217, 255, 0.035);
-}
-
-
-/* =========================================================
-   RECENT CHAT TITLE
-   ========================================================= */
-
-.recent-chat-title {
-    overflow: hidden;
-
-    white-space: nowrap;
-
-    text-overflow: ellipsis;
-
-    font-size: 13px;
-
-    font-weight: 600;
-}
-
-
-/* =========================================================
-   RECENT CHAT DATE
-   ========================================================= */
-
-.recent-chat-date {
-    margin-top: 4px;
-
-    color: #667789;
-
+    color: #c8b7ff;
     font-size: 11px;
 }
 
-
-/* =========================================================
-   DELETE CHAT
-   ========================================================= */
-
-.recent-chat-delete {
-    position: absolute;
-
-    top: 50%;
-    right: 8px;
-
-    transform:
-        translateY(-50%);
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 29px;
-    height: 29px;
-
-    border:
-        1px solid
-        rgba(180, 74, 74, 0.18);
-
-    border-radius: 8px;
-
-    background: #121920;
-
-    color: #7d8995;
-
-    font-size: 15px;
-
-    line-height: 1;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-.recent-chat-delete:hover {
-    background: #28191c;
-
-    border-color:
-        rgba(255, 107, 107, 0.38);
-
-    color: #ff7777;
-
-    box-shadow:
-        0 3px 10px
-        rgba(0, 0, 0, 0.15);
+.click-understand-btn:hover {
+    background: rgba(150, 113, 255, 0.2);
 }
 
 
-/* =========================================================
-   SIDEBAR OVERLAY
-   ========================================================= */
+/* ==================== SHORT NOTES MODAL ==================== */
 
-.sidebar-overlay {
-    position: fixed;
-
-    inset: 0;
-
-    background:
-        rgba(0, 0, 0, 0.58);
-
-    opacity: 0;
-
-    visibility: hidden;
-
-    transition:
-        opacity 0.25s ease,
-        visibility 0.25s ease;
-
-    z-index: 999;
-}
-
-.sidebar-overlay.open {
-    opacity: 1;
-
-    visibility: visible;
-}
-
-
-/* =========================================================
-   SHORT NOTES MODAL
-   ========================================================= */
-
-.short-notes-modal {
+.short-notes-modal,
+.chat-action-overlay {
     display: none;
 
     position: fixed;
-
     inset: 0;
 
+    z-index: 100;
+
     align-items: center;
     justify-content: center;
 
-    padding: 20px;
+    padding: 18px;
 
-    background:
-        rgba(0, 0, 0, 0.68);
-
-    z-index: 1100;
+    background: rgba(3, 5, 13, 0.78);
 }
 
-
-/* =========================================================
-   SHORT NOTES BOX
-   ========================================================= */
-
-.short-notes-box {
-    width:
-        min(620px, 100%);
-
-    padding: 26px;
-
-    border:
-        1px solid
-        rgba(125, 211, 252, 0.18);
-
-    border-radius: 20px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #111b26,
-            #0b121a
-        );
-
-    color: #dce5ef;
-
-    box-shadow:
-        0 25px 65px
-        rgba(0, 0, 0, 0.42),
-
-        0 0 30px
-        rgba(0, 217, 255, 0.035);
-
-    animation:
-        modalIn
-        0.20s
-        ease
-        both;
+.short-notes-modal.active,
+.chat-action-overlay.active {
+    display: flex;
 }
 
-@keyframes modalIn {
-
-    from {
-        opacity: 0;
-
-        transform:
-            translateY(8px)
-            scale(0.99);
-    }
-
-    to {
-        opacity: 1;
-
-        transform:
-            translateY(0)
-            scale(1);
-    }
-}
-
-
-/* =========================================================
-   SHORT NOTES TEXTAREA
-   ========================================================= */
-
-#shortNotesInput {
+.short-notes-box,
+.chat-action-popup {
     width: 100%;
+    max-width: 460px;
 
-    min-height: 220px;
+    padding: 25px;
 
-    margin-top: 14px;
+    border: 1px solid rgba(160, 139, 255, 0.22);
+    border-radius: 17px;
 
-    padding: 15px;
+    background: #141b30;
 
-    resize: vertical;
-
-    border:
-        1px solid
-        rgba(100, 120, 145, 0.20);
-
-    border-radius: 13px;
-
-    background: #080f16;
-
-    color: #dce5ef;
-
-    font-family: inherit;
-
-    font-size: 14px;
-
-    line-height: 1.55;
-
-    outline: none;
-
-    transition:
-        border-color 0.18s ease,
-        box-shadow 0.18s ease;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
 
-#shortNotesInput:focus {
-    border-color:
-        rgba(0, 217, 255, 0.30);
-
-    box-shadow:
-        0 0 0 3px
-        rgba(0, 217, 255, 0.035);
-}
-
-
-/* =========================================================
-   SHORT NOTES ACTIONS
-   ========================================================= */
-
-.short-notes-actions {
+.modal-heading {
     display: flex;
-
-    justify-content: flex-end;
-
-    gap: 9px;
-
-    margin-top: 15px;
-}
-
-.short-notes-actions button {
-    padding:
-        10px 16px;
-
-    border:
-        1px solid
-        #293746;
-
-    border-radius: 10px;
-
-    background: #162330;
-
-    color: #dce5ef;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
-}
-
-.short-notes-actions button:hover {
-    background: #1d3141;
-
-    border-color:
-        rgba(0, 217, 255, 0.24);
-
-    box-shadow:
-        0 3px 12px
-        rgba(0, 0, 0, 0.12);
-}
-
-
-/* =========================================================
-   LEGACY TOOL SUPPORT
-   ========================================================= */
-
-.noxi-tools {
-    display: flex;
-
-    justify-content: center;
     align-items: center;
-
-    gap: 10px;
+    gap: 12px;
 
     margin-bottom: 18px;
 }
 
-.noxi-tools button {
-    padding:
-        10px 16px;
+.modal-icon {
+    width: 40px;
+    height: 40px;
 
-    border:
-        1px solid
-        #263241;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
+    border-radius: 11px;
+
+    background: rgba(150, 113, 255, 0.15);
+
+    color: var(--violet-light);
+    font-size: 21px;
+}
+
+.short-notes-box h2 {
+    font-size: 17px;
+}
+
+.short-notes-box p {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+#shortNotesInput {
+    width: 100%;
+    min-height: 180px;
+
+    padding: 13px;
+
+    resize: vertical;
+
+    border: 1px solid var(--border);
     border-radius: 10px;
 
-    background: #111923;
+    outline: none;
 
-    color: #dce5ef;
+    background: #0c1222;
 
-    font-size: 14px;
-
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background-color 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        box-shadow 0.18s ease;
+    color: white;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
-.noxi-tools button:hover {
-    background: #182633;
+#shortNotesInput:focus {
+    border-color: var(--violet);
+}
 
-    border-color:
-        rgba(0, 217, 255, 0.22);
+.short-notes-actions,
+.chat-action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
 
-    box-shadow:
-        0 3px 12px
-        rgba(0, 0, 0, 0.12);
+    margin-top: 17px;
+}
+
+.short-notes-actions button,
+.chat-action-buttons button {
+    padding: 10px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: #202943;
+
+    color: #dce2f5;
+    font-size: 11px;
+}
+
+#generateShortNotesBtn,
+#chatActionConfirm {
+    border: none;
+
+    background: linear-gradient(110deg, #8259ed, #596df0);
+
+    color: white;
 }
 
 
-/* =========================================================
-   MOBILE EXPERIENCE
-   ========================================================= */
+/* ==================== CHAT ACTION POPUP ==================== */
 
-@media (max-width: 600px) {
+.chat-action-popup {
+    max-width: 380px;
+    text-align: center;
+}
 
-    /* ==================== CONTAINER ==================== */
+.chat-action-icon {
+    margin-bottom: 10px;
+    font-size: 27px;
+}
 
-    .noxi-container {
-        width: 95%;
+.chat-action-popup h3 {
+    font-size: 17px;
+}
 
-        padding:
-            28px 0
-            20px;
+.chat-action-popup p {
+    margin: 8px 0 18px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+#chatActionInput {
+    width: 100%;
+    height: 41px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    outline: none;
+
+    background: #0c1222;
+    color: white;
+}
+
+
+/* ==================== SIDEBAR OVERLAY ==================== */
+
+.sidebar-overlay {
+    display: none;
+}
+
+
+/* ==================== SCROLLBARS ==================== */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #343e5e transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 5px;
+}
+
+*::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: #343e5e;
+}
+
+
+/* ==================== MOBILE ==================== */
+
+@media (max-width: 760px) {
+
+    .noxi-sidebar {
+        width: 280px;
+        min-width: 280px;
+
+        position: fixed;
+        top: 0;
+        left: 0;
+
+        transform: translateX(-105%);
     }
 
+    .noxi-sidebar.open {
+        transform: translateX(0);
+    }
 
-    /* ==================== HEADER ==================== */
+    .close-sidebar-btn {
+        display: block;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+
+        z-index: 15;
+
+        background: rgba(0, 0, 0, 0.65);
+    }
+
+    .sidebar-toggle {
+        display: block;
+    }
 
     .noxi-header {
-        gap: 9px;
-
-        margin-bottom: 18px;
+        height: 67px;
+        min-height: 67px;
+        padding: 0 15px;
     }
 
-    .noxi-logo {
-        width: 40px;
-        height: 40px;
-
-        border-radius: 12px;
-
-        font-size: 22px;
+    .header-brand-icon {
+        display: none;
     }
+
+    .chat-workspace {
+        padding: 20px 13px 14px;
+    }
+
+    .chat-top-info h2 {
+        font-size: 17px;
+    }
+
+    .user-message,
+    .noxi-message {
+        max-width: 94%;
+        font-size: 12px;
+    }
+
+    .input-footer span:last-child {
+        display: none;
+    }
+
+    .ai-status {
+        padding: 7px 9px;
+        font-size: 8px;
+    }
+}
+
+
+/* ==================== SMALL MOBILE ==================== */
+
+@media (max-width: 380px) {
 
     .noxi-title h1 {
-        font-size: 29px;
+        font-size: 15px;
     }
 
     .noxi-title p {
-        font-size: 11px;
+        font-size: 9px;
     }
-
-
-    /* ==================== SIDEBAR TOGGLE ==================== */
-
-    .sidebar-toggle {
-        left: 10px;
-        top: 10px;
-
-        width: 37px;
-        height: 37px;
-    }
-
-
-    /* ==================== CHAT BOX ==================== */
-
-    .chat-box {
-        height: 70vh;
-
-        min-height: 390px;
-
-        border-radius: 19px;
-    }
-
-
-    /* ==================== CHAT MESSAGES ==================== */
-
-    .chat-messages {
-        gap: 9px;
-
-        padding:
-            14px 11px;
-    }
-
-
-    /* ==================== MESSAGE BUBBLES ==================== */
-
-    .chat-messages p {
-        max-width: 90%;
-
-        padding:
-            10px 12px;
-
-        border-radius: 14px;
-
-        font-size: 13.5px;
-
-        line-height: 1.52;
-    }
-
-
-    /* ==================== INPUT ==================== */
-
-    .chat-input-area {
-        margin:
-            0 9px
-            9px;
-
-        padding: 6px;
-
-        border-radius: 14px;
-    }
-
-    #userInput {
-        padding:
-            11px 9px;
-
-        font-size: 13px;
-    }
-
-
-    /* ==================== SEND BUTTON ==================== */
 
     #sendBtn {
-        min-width: 62px;
-
-        padding:
-            10px 12px;
-
-        border-radius: 10px;
-
-        font-size: 12px;
+        padding: 0 11px;
+        gap: 7px;
     }
 
-
-    /* ==================== EXPLAIN BUTTON ==================== */
-
-    .click-understand-btn {
-        padding:
-            7px 10px;
-
-        margin-bottom: 8px;
-
-        font-size: 11px;
-
-        border-radius: 9px;
+    .chat-workspace {
+        padding-left: 10px;
+        padding-right: 10px;
     }
-
-
-    /* ==================== SIDEBAR ==================== */
-
-    .noxi-sidebar {
-        width:
-            min(310px, 86vw);
-
-        padding: 17px;
-    }
-
-
-    /* ==================== SHORT NOTES ==================== */
-
-    .short-notes-box {
-        padding: 19px;
-
-        border-radius: 17px;
-    }
-
-    #shortNotesInput {
-        min-height: 190px;
-    }
-
-    .short-notes-actions button {
-        padding:
-            9px 13px;
-
-        font-size: 12px;
-    }
-
 }
 
 
-/* =========================================================
-   REDUCED MOTION
-   ========================================================= */
+/* ==================== REDUCED MOTION ==================== */
 
 @media (prefers-reduced-motion: reduce) {
 
     *,
     *::before,
     *::after {
-        animation-duration:
-            0.01ms !important;
-
-        animation-iteration-count:
-            1 !important;
-
-        transition-duration:
-            0.01ms !important;
-
-        scroll-behavior:
-            auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 
 }
 
-/* ==================== LOGOUT BUTTON ==================== */
 
-#logoutBtn {
-    width: 100%;
-    margin-top: 14px;
-    padding: 12px 16px;
 
-    border: 1px solid rgba(255, 80, 120, 0.45);
-    border-radius: 10px;
+/* =========================================================
+   NOXI — PERMANENT GIANT JUPITER
+========================================================= */
 
-    background: rgba(255, 60, 100, 0.08);
-    color: #ff6b8a;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease,
-        box-shadow 0.2s ease;
+#chatMessages {
+    position: relative;
+    isolation: isolate;
 }
 
+/* ==================== JUPITER PLANET ==================== */
 
-/* ==================== LOGOUT HOVER ==================== */
+#chatMessages::before {
+    content: "";
 
-#logoutBtn:hover {
-    background: rgba(255, 60, 100, 0.16);
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
 
-    border-color: rgba(255, 80, 120, 0.75);
+    width: 360px;
+    height: 360px;
 
-    color: #ff8fa8;
+    top: 50%;
+    left: 50%;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            ellipse at 32% 25%,
+            rgba(255, 235, 200, 0.95),
+            transparent 22%
+        ),
+        radial-gradient(
+            ellipse at 72% 75%,
+            rgba(35, 18, 25, 0.8),
+            transparent 55%
+        ),
+        repeating-linear-gradient(
+            176deg,
+            #e9c397 0px,
+            #dba16d 16px,
+            #a85d40 29px,
+            #e5b17d 43px,
+            #a34f36 57px,
+            #dfaa77 72px
+        );
 
     box-shadow:
-        0 0 12px rgba(255, 60, 100, 0.18);
+        inset -45px -15px 65px rgba(8, 10, 30, 0.9),
+        inset 15px 5px 30px rgba(255, 225, 185, 0.25),
+        0 0 45px rgba(207, 137, 95, 0.3),
+        0 0 100px rgba(126, 87, 220, 0.2);
+
+    opacity: 0.3;
+
+    transform: translate(-50%, -50%);
+
+    animation: jupiterFloat 9s ease-in-out infinite;
 }
 
 
-/* ==================== LOGOUT ACTIVE ==================== */
+/* ==================== JUPITER ORBIT ==================== */
 
-#logoutBtn:active {
-    background: rgba(255, 60, 100, 0.22);
+#chatMessages::after {
+    content: "";
 
-    box-shadow: none;
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+
+    width: 490px;
+    height: 145px;
+
+    top: 50%;
+    left: 50%;
+
+    border: 2px solid rgba(174, 157, 255, 0.42);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 15px rgba(139, 110, 255, 0.2);
+
+    transform: translate(-50%, -50%) rotate(-18deg);
+
+    animation: jupiterOrbit 18s linear infinite;
 }
 
-/* ==================== USER PROFILE ==================== */
 
-.user-profile {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+/* ==================== CHAT ABOVE JUPITER ==================== */
 
-    padding: 14px;
-    margin-bottom: 14px;
-
-    border: 1px solid rgba(0, 255, 170, 0.25);
-    border-radius: 12px;
-
-    background: rgba(0, 255, 170, 0.05);
+#chatMessages > * {
+    position: relative;
+    z-index: 1;
 }
 
 
-/* ==================== PROFILE AVATAR ==================== */
+/* ==================== JUPITER FLOAT ==================== */
 
-.profile-avatar {
-    width: 42px;
-    height: 42px;
+@keyframes jupiterFloat {
+
+    0%, 100% {
+        transform: translate(-50%, -50%) translateY(-8px);
+        filter: brightness(0.9);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) translateY(8px);
+        filter: brightness(1.15);
+    }
+}
+
+
+/* ==================== ORBIT ROTATION ==================== */
+
+@keyframes jupiterOrbit {
+
+    from {
+        transform: translate(-50%, -50%) rotate(-18deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(342deg);
+    }
+}
+
+
+/* ==================== MOBILE JUPITER ==================== */
+
+@media (max-width: 600px) {
+
+    #chatMessages::before {
+        width: 270px;
+        height: 270px;
+    }
+
+    #chatMessages::after {
+        width: 365px;
+        height: 110px;
+    }
+
+}
+
+/* ==================== LIBRARY MODAL ==================== */
+
+#libraryModal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    flex-shrink: 0;
-
-    border-radius: 50%;
-
-    background: rgba(0, 255, 170, 0.12);
-
-    font-size: 20px;
+    background: rgba(3, 5, 20, 0.82);
+    backdrop-filter: blur(6px);
 }
 
-
-/* ==================== PROFILE INFO ==================== */
-
-.profile-info {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+#libraryModal.hidden {
+    display: none;
 }
 
+#libraryModal .modal-content {
+    width: 90%;
+    max-width: 650px;
+    min-height: 350px;
+    padding: 28px;
 
-.profile-name {
-    font-size: 14px;
-    font-weight: 700;
+    background: linear-gradient(
+        145deg,
+        #171b38,
+        #0c1025
+    );
+
+    border: 1px solid rgba(151, 130, 255, 0.3);
+    border-radius: 18px;
+
+    box-shadow: 0 0 35px rgba(112, 80, 255, 0.15);
 
     color: #ffffff;
 }
 
-
-.profile-email {
-    font-size: 11px;
-
-    color: #9aa0aa;
-
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+#libraryModal h2 {
+    color: #c4b5fd;
+    font-size: 25px;
+    margin-bottom: 10px;
 }
 
-/* ==================== CHAT ITEM LAYOUT ==================== */
-
-.recent-chat-item {
-    position: relative;
-    padding-right: 42px;
+#libraryModal p {
+    color: #9ca3c7;
+    font-size: 14px;
 }
 
+#libraryItems {
+    margin-top: 25px;
+    min-height: 180px;
+    padding: 18px;
 
-/* ==================== CHAT OPTIONS POSITION ==================== */
-
-.chat-options-wrapper {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-
-    margin: 0;
-    transform: translateY(-50%);
-
-    z-index: 50;
-}
-
-/* ==================== THREE DOT BUTTON ==================== */
-
-.chat-options-btn {
-    width: 30px;
-    height: 30px;
-
-    padding: 0;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border: 1px solid rgba(0, 255, 170, 0.18);
-    border-radius: 8px;
-
-    background: rgba(0, 255, 170, 0.04);
-    color: #9aa0aa;
-
-    font-size: 20px;
-    line-height: 1;
-
-    cursor: pointer;
-
-    transition:
-        background 0.18s ease,
-        border-color 0.18s ease,
-        color 0.18s ease,
-        transform 0.18s ease;
-}
-
-.chat-options-btn:hover {
-    background: rgba(0, 255, 170, 0.10);
-    border-color: rgba(0, 255, 170, 0.40);
-    color: #00ffaa;
-
-    transform: scale(1.05);
-}
-
-/* ==================== OPTIONS MENU ==================== */
-
-.chat-options-menu {
-    position: absolute;
-
-    top: calc(100% + 7px);
-    right: 0;
-
-    min-width: 145px;
-
-    padding: 6px;
-
-    border: 1px solid rgba(0, 255, 170, 0.25);
+    border: 1px dashed rgba(160, 150, 255, 0.25);
     border-radius: 12px;
 
-    background: rgba(15, 21, 25, 0.98);
-
-    box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.55),
-        0 0 18px rgba(0, 255, 170, 0.08);
-
-    backdrop-filter: blur(10px);
-
-    z-index: 100;
-
-    transform-origin: top right;
-
-    animation: chatMenuOpen 0.16s ease-out;
+    color: #8991b5;
+    text-align: center;
 }
 
-/* ==================== MENU BUTTONS ==================== */
+#closeLibraryBtn {
+    margin-top: 18px;
+    padding: 10px 22px;
 
-.chat-option-btn {
-    width: 100%;
-
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    padding: 9px 11px;
+    background: #7657e8;
+    color: white;
 
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
+    cursor: pointer;
+}
 
-    background: transparent;
+#closeLibraryBtn:hover {
+    background: #9278ff;
+}
 
-    color: #d7dde3;
+/* ==================== LIBRARY TABS ==================== */
 
-    font-size: 13px;
-    text-align: left;
+.library-tabs {
+    display: flex;
+    gap: 10px;
+    margin: 22px 0;
+}
+
+.library-tabs button {
+    flex: 1;
+    padding: 12px;
+
+    color: #aeb5d5;
+    background: #171b38;
+
+    border: 1px solid rgba(151, 130, 255, 0.2);
+    border-radius: 9px;
 
     cursor: pointer;
-
-    transition:
-        background 0.15s ease,
-        color 0.15s ease;
 }
 
-.chat-option-btn:hover {
-    background: rgba(0, 255, 170, 0.08);
-    color: #00ffaa;
+.library-tabs button.active {
+    color: white;
+    background: linear-gradient(135deg, #7657e8, #4935a5);
 }
 
-/* ==================== DELETE OPTION ==================== */
+/* ==================== NOTE INPUTS ==================== */
 
-.chat-option-btn.delete-option {
-    color: #ff718c;
+#libraryNoteTitle,
+#libraryNoteContent {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 12px;
+
+    color: white;
+    background: #0b1025;
+
+    border: 1px solid rgba(151, 130, 255, 0.25);
+    border-radius: 9px;
+
+    outline: none;
+    box-sizing: border-box;
 }
 
-.chat-option-btn.delete-option:hover {
-    background: rgba(255, 70, 100, 0.10);
-    color: #ff91a4;
+#libraryNoteContent {
+    min-height: 120px;
+    resize: vertical;
 }
 
-/* ==================== MENU ANIMATION ==================== */
+/* ==================== SAVE BUTTON ==================== */
 
-@keyframes chatMenuOpen {
-    from {
-        opacity: 0;
-        transform: translateY(-5px) scale(0.95);
-    }
+#saveLibraryNoteBtn {
+    padding: 11px 18px;
 
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    color: white;
+    background: #7657e8;
+
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+}
+
+/* ==================== LIBRARY ITEMS ==================== */
+
+.library-item {
+    padding: 14px;
+    margin-bottom: 10px;
+
+    background: #11172e;
+    border: 1px solid rgba(151, 130, 255, 0.18);
+    border-radius: 10px;
+
+    color: #e5e7eb;
+}
+
+.library-item button {
+    margin: 8px 6px 0 0;
+    padding: 7px 12px;
+
+    color: white;
+    background: #30265f;
+
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.library-item .delete-library-item {
+    background: #713044;
+}
+
+/* ==================== SAVE SHORT NOTES BUTTON ==================== */
+
+.save-short-note-btn {
+    display: block;
+    margin: 8px 0 18px 12px;
+    padding: 9px 15px;
+
+    color: #d8ccff;
+    background: rgba(118, 87, 232, 0.15);
+
+    border: 1px solid rgba(151, 130, 255, 0.4);
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+.save-short-note-btn:hover {
+    background: rgba(118, 87, 232, 0.3);
+}
+
+.save-short-note-btn:disabled {
+    opacity: 0.7;
+    cursor: default;
 }
 
 
-/* ==================== THREE DOT BUTTON ==================== */
+/* =========================================================
+   NOXI — SETTINGS, HELP & PROJECTS
+   Premium Midnight UI
+========================================================= */
 
-.chat-options-btn {
-    width: 28px;
-    height: 28px;
 
-    padding: 0;
+/* ==================== COMMON MODALS ==================== */
+
+.noxi-extra-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border: 1px solid rgba(0, 255, 170, 0.18);
+    padding: 18px;
+
+    background: rgba(3, 5, 18, 0.86);
+}
+
+.noxi-extra-modal.hidden {
+    display: none !important;
+}
+
+.noxi-extra-content {
+    position: relative;
+
+    width: 100%;
+    max-width: 570px;
+    max-height: 85vh;
+
+    overflow-y: auto;
+
+    padding: 28px;
+
+    background: linear-gradient(
+        145deg,
+        #171d38,
+        #0c1225
+    );
+
+    border: 1px solid rgba(151, 130, 255, 0.3);
+    border-radius: 19px;
+
+    box-shadow: 0 20px 65px rgba(0, 0, 0, 0.55);
+
+    color: #f0f3ff;
+}
+
+.noxi-extra-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 26px;
+}
+
+.extra-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+
+    color: #52d9ed;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.noxi-extra-header h2 {
+    font-size: 23px;
+    color: #d7caff;
+}
+
+.noxi-extra-header p {
+    margin-top: 7px;
+
+    color: #8993ae;
+    font-size: 11px;
+}
+
+.extra-close-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    border: 1px solid rgba(150, 165, 210, 0.15);
+    border-radius: 9px;
+
+    background: #1b2540;
+    color: #aeb8d0;
+
+    font-size: 15px;
+}
+
+.extra-close-btn:hover {
+    background: #3b315e;
+    color: white;
+}
+
+
+/* ==================== SETTINGS ==================== */
+
+.settings-group {
+    margin-bottom: 22px;
+}
+
+.settings-group h3 {
+    margin-bottom: 12px;
+
+    color: #b9a5ff;
+    font-size: 13px;
+}
+
+.settings-option {
+    min-height: 65px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 13px;
+
+    background: rgba(24, 34, 59, 0.8);
+
+    border: 1px solid rgba(150, 165, 210, 0.12);
+    border-radius: 11px;
+}
+
+.settings-option strong {
+    color: #e5eaff;
+    font-size: 12px;
+}
+
+.settings-option p {
+    margin-top: 5px;
+
+    color: #8993ae;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.settings-option select {
+    min-width: 95px;
+    padding: 8px;
+
+    border: 1px solid rgba(151, 130, 255, 0.3);
     border-radius: 8px;
 
-    background: rgba(0, 255, 170, 0.04);
-    color: #9aa0aa;
+    background: #0c1225;
+    color: white;
 
-    font-size: 19px;
-    line-height: 1;
+    font-size: 11px;
+}
 
+.settings-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+
+    accent-color: #9671ff;
     cursor: pointer;
 }
 
-/* ==================== CHAT ACTION POPUP ==================== */
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
 
-.chat-action-overlay {
-    position: fixed;
-    inset: 0;
+    margin-top: 25px;
+}
 
-    display: none;
+.settings-actions button {
+    padding: 10px 15px;
+
+    border: 1px solid rgba(151, 130, 255, 0.25);
+    border-radius: 9px;
+
+    background: #202943;
+    color: #dce2f5;
+
+    font-size: 11px;
+}
+
+#saveSettingsBtn {
+    border: none;
+
+    background: linear-gradient(
+        110deg,
+        #8259ed,
+        #596df0
+    );
+
+    color: white;
+}
+
+.settings-actions button:hover {
+    filter: brightness(1.2);
+}
+
+
+/* ==================== HELP & ABOUT ==================== */
+
+.help-content {
+    max-width: 650px;
+}
+
+.help-about-card {
+    display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 15px;
 
-    background: rgba(0, 0, 0, 0.62);
-    backdrop-filter: blur(6px);
+    padding: 17px;
+    margin-bottom: 25px;
 
-    z-index: 1000;
+    background: linear-gradient(
+        110deg,
+        rgba(130, 89, 237, 0.16),
+        rgba(82, 217, 237, 0.06)
+    );
+
+    border: 1px solid rgba(151, 130, 255, 0.2);
+    border-radius: 13px;
 }
 
-/* ==================== POPUP BOX ==================== */
-
-.chat-action-popup {
-    width: min(360px, calc(100vw - 32px));
-
-    padding: 24px;
-
-    border: 1px solid rgba(0, 255, 170, 0.28);
-    border-radius: 18px;
-
-    background:
-        linear-gradient(
-            145deg,
-            rgba(20, 29, 34, 0.98),
-            rgba(10, 16, 20, 0.98)
-        );
-
-    box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.65),
-        0 0 30px rgba(0, 255, 170, 0.08);
-
-    animation: chatPopupOpen 0.2s ease-out;
-}
-
-/* ==================== POPUP ICON ==================== */
-
-.chat-action-icon {
-    width: 48px;
-    height: 48px;
-
-    margin: 0 auto 12px;
+.help-logo {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
@@ -1897,135 +1814,492 @@ body {
 
     border-radius: 14px;
 
-    background: rgba(0, 255, 170, 0.08);
+    background: linear-gradient(
+        135deg,
+        #8b65ff,
+        #4e7bff
+    );
 
-    font-size: 22px;
+    color: white;
+
+    font-size: 27px;
+    font-weight: 800;
 }
 
-/* ==================== POPUP TITLE ==================== */
-
-.chat-action-popup h3 {
-    margin: 0;
-
-    color: #f1f5f7;
-
-    font-size: 19px;
-    text-align: center;
+.help-about-card h3 {
+    color: #e3d9ff;
+    font-size: 15px;
 }
 
-/* ==================== POPUP TEXT ==================== */
+.help-about-card p {
+    margin-top: 6px;
 
-.chat-action-popup p {
-    margin: 7px 0 18px;
-
-    color: #7f8b95;
-
-    font-size: 13px;
-    line-height: 1.5;
-
-    text-align: center;
+    color: #a1acc5;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
-/* ==================== POPUP INPUT ==================== */
+.help-version {
+    display: inline-block;
+    margin-top: 8px;
 
-#chatActionInput {
-    width: 100%;
-    box-sizing: border-box;
+    color: #52d9ed;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
 
-    padding: 11px 13px;
+.help-section {
+    margin-top: 24px;
+}
 
-    border: 1px solid rgba(0, 255, 170, 0.20);
-    border-radius: 10px;
+.help-section > h3 {
+    margin-bottom: 13px;
 
-    outline: none;
-
-    background: rgba(0, 255, 170, 0.035);
-    color: #e8f1f3;
-
+    color: #c4b5fd;
     font-size: 14px;
-
-    transition:
-        border-color 0.18s ease,
-        box-shadow 0.18s ease;
 }
 
-#chatActionInput:focus {
-    border-color: rgba(0, 255, 170, 0.55);
+.help-faq {
+    margin-bottom: 9px;
 
-    box-shadow:
-        0 0 0 3px rgba(0, 255, 170, 0.07);
-}
+    padding: 13px 14px;
 
-#chatActionInput::placeholder {
-    color: #56636d;
-}
+    background: rgba(24, 34, 59, 0.8);
 
-/* ==================== POPUP BUTTONS ==================== */
-
-.chat-action-buttons {
-    display: flex;
-    gap: 9px;
-
-    margin-top: 16px;
-}
-
-.chat-action-buttons button {
-    flex: 1;
-
-    padding: 10px 12px;
-
+    border: 1px solid rgba(150, 165, 210, 0.12);
     border-radius: 10px;
+}
 
-    font-size: 13px;
+.help-faq summary {
+    color: #e1e8fa;
+
+    font-size: 11px;
     font-weight: 600;
 
     cursor: pointer;
-
-    transition:
-        transform 0.15s ease,
-        background 0.15s ease;
 }
 
-/* ==================== CANCEL ==================== */
-
-#chatActionCancel {
-    border: 1px solid rgba(255, 255, 255, 0.10);
-
-    background: rgba(255, 255, 255, 0.04);
-
-    color: #9da8b0;
+.help-faq summary:hover {
+    color: #b49aff;
 }
 
-#chatActionCancel:hover {
-    background: rgba(255, 255, 255, 0.08);
+.help-faq p {
+    margin-top: 11px;
+
+    color: #9da8c1;
+
+    font-size: 11px;
+    line-height: 1.7;
 }
 
-/* ==================== CONFIRM ==================== */
+.help-tip {
+    padding: 12px 14px;
+    margin-bottom: 9px;
 
-#chatActionConfirm {
-    border: 1px solid rgba(0, 255, 170, 0.30);
+    background: rgba(24, 34, 59, 0.7);
 
-    background: rgba(0, 255, 170, 0.10);
-
-    color: #00ffaa;
+    border-left: 2px solid #9671ff;
+    border-radius: 7px;
 }
 
-#chatActionConfirm:hover {
-    background: rgba(0, 255, 170, 0.17);
-
-    transform: translateY(-1px);
+.help-tip strong {
+    color: #e0e6fa;
+    font-size: 11px;
 }
 
-/* ==================== POPUP ANIMATION ==================== */
+.help-tip p {
+    margin-top: 5px;
 
-@keyframes chatPopupOpen {
-    from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.94);
+    color: #929db7;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.help-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    margin-top: 28px;
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(150, 165, 210, 0.12);
+}
+
+.help-footer span,
+.help-footer small {
+    color: #77829e;
+    font-size: 10px;
+}
+
+.help-footer strong {
+    color: #b49aff;
+    font-size: 15px;
+    letter-spacing: 3px;
+}
+
+
+/* ==================== PROJECT COMING SOON ==================== */
+
+.project-coming-content {
+    max-width: 410px;
+
+    padding: 35px 27px;
+
+    text-align: center;
+    overflow: hidden;
+}
+
+.project-coming-content .extra-close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+}
+
+.project-orb {
+    width: 90px;
+    height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 auto 25px;
+
+    border: 1px solid rgba(151, 130, 255, 0.5);
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        rgba(150, 113, 255, 0.3),
+        rgba(82, 217, 237, 0.05)
+    );
+
+    box-shadow:
+        0 0 25px rgba(150, 113, 255, 0.2),
+        inset 0 0 20px rgba(82, 217, 237, 0.1);
+}
+
+.project-orb span {
+    color: #c9b7ff;
+    font-size: 40px;
+
+    animation: projectGlow 2.5s ease-in-out infinite;
+}
+
+.project-coming-content h2 {
+    margin: 13px 0;
+
+    color: #e4dcff;
+    font-size: 24px;
+}
+
+.project-coming-content > p {
+    max-width: 300px;
+
+    margin: 0 auto;
+
+    color: #98a4c0;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.project-status {
+    width: fit-content;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin: 24px auto;
+
+    padding: 9px 14px;
+
+    border: 1px solid rgba(82, 217, 237, 0.2);
+    border-radius: 30px;
+
+    background: rgba(82, 217, 237, 0.07);
+
+    color: #80ddec;
+
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.project-coming-content > button:last-of-type {
+    width: 100%;
+    padding: 12px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: linear-gradient(
+        110deg,
+        #8259ed,
+        #596df0
+    );
+
+    color: white;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.project-coming-content > small {
+    display: block;
+    margin-top: 15px;
+
+    color: #707d9a;
+    font-size: 9px;
+}
+
+@keyframes projectGlow {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.8;
     }
 
-    to {
+    50% {
+        transform: scale(1.12);
         opacity: 1;
-        transform: translateY(0) scale(1);
     }
+}
+
+
+/* ==================== LIGHT THEME ==================== */
+
+body.light-theme {
+    --bg: #eef1fb;
+    --panel: #ffffff;
+    --panel-light: #f5f6ff;
+    --panel-hover: #e7e9f7;
+    --border: rgba(70, 80, 130, 0.16);
+    --text: #20263b;
+    --muted: #69728d;
+
+    background: #eef1fb;
+    color: #20263b;
+}
+
+body.light-theme .noxi-container,
+body.light-theme .noxi-header {
+    background: #eef1fb;
+}
+
+body.light-theme .noxi-header {
+    border-bottom-color: rgba(70, 80, 130, 0.16);
+}
+
+body.light-theme .noxi-title h1,
+body.light-theme .chat-top-info h2 {
+    color: #20263b;
+}
+
+body.light-theme .noxi-title p,
+body.light-theme .input-footer {
+    color: #69728d;
+}
+
+body.light-theme .chat-input-area {
+    background: #ffffff;
+}
+
+body.light-theme #userInput {
+    color: #20263b;
+}
+
+body.light-theme .noxi-message {
+    background: #ffffff;
+    color: #303952;
+}
+
+body.light-theme .user-message {
+    color: #282344;
+}
+
+body.light-theme .noxi-extra-content {
+    background: linear-gradient(145deg, #ffffff, #edf0fc);
+    color: #20263b;
+}
+
+body.light-theme .settings-option,
+body.light-theme .help-faq,
+body.light-theme .help-tip {
+    background: #f1f3fc;
+}
+
+body.light-theme .settings-option strong,
+body.light-theme .help-faq summary,
+body.light-theme .help-tip strong {
+    color: #303952;
+}
+
+body.light-theme .settings-option p,
+body.light-theme .help-faq p,
+body.light-theme .help-tip p {
+    color: #65708a;
+}
+
+
+/* ==================== MOBILE MODALS ==================== */
+
+@media (max-width: 600px) {
+
+    .noxi-extra-modal {
+        padding: 10px;
+    }
+
+    .noxi-extra-content {
+        max-height: 90vh;
+        padding: 21px 17px;
+        border-radius: 15px;
+    }
+
+    .noxi-extra-header h2 {
+        font-size: 19px;
+    }
+
+    .settings-option {
+        gap: 8px;
+    }
+
+    .settings-option p {
+        max-width: 190px;
+    }
+
+    .project-coming-content {
+        padding: 32px 19px;
+    }
+
+    .project-coming-content h2 {
+        font-size: 21px;
+    }
+
+}
+
+
+/* ==================== REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .project-orb span {
+        animation: none !important;
+    }
+
+}
+
+/* ==================== NOXI MODAL VISIBILITY FIX ==================== */
+
+.noxi-extra-modal {
+    display: none;
+}
+
+.noxi-extra-modal:not(.hidden) {
+    display: flex !important;
+}
+
+.noxi-extra-modal.hidden {
+    display: none !important;
+}
+
+/* ==================== TALL SETTINGS PANEL ==================== */
+
+#settingsModal .noxi-extra-content {
+    min-height: 430px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#settingsModal .settings-group {
+    margin-bottom: 28px;
+}
+
+#settingsModal .settings-option {
+    min-height: 75px;
+    padding: 17px;
+}
+
+/* ==================== LOGOUT BUTTON ==================== */
+
+.user-profile {
+    position: relative;
+}
+
+.logout-btn {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 36px;
+    min-height: 36px;
+    cursor: pointer;
+}
+
+
+/* ==================== PINNED CHAT ITEMS ==================== */
+
+.pinned-chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.pinned-chat-item .recent-chat-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pinned-unpin-btn {
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.pinned-unpin-btn:hover {
+    opacity: 1;
+}
+
+
+/* ==================== SIDEBAR FULL HEIGHT SCROLL FIX ==================== */
+
+.noxi-sidebar {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 15px;
+}
+
+/* Sidebar sections should not get compressed */
+.noxi-sidebar > * {
+    flex-shrink: 0;
+}
+
+/* Keep profile and logout accessible */
+.sidebar-bottom {
+    margin-top: auto;
+    flex-shrink: 0;
+    padding-bottom: 12px;
+}
+
+/* Sidebar scrollbar */
+.noxi-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.noxi-sidebar::-webkit-scrollbar-thumb {
+    background: #343b58;
+    border-radius: 10px;
 }

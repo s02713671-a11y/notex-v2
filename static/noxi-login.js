@@ -12,7 +12,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebas
 import {
     getAuth,
     signInWithEmailAndPassword,
-    createUserWithEmailAndPassword
+    createUserWithEmailAndPassword,
+    setPersistence,
+    browserLocalPersistence,
+    onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 
@@ -46,6 +49,39 @@ const app = initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 
+// =========================================================
+// PERSISTENT LOGIN + AUTO REDIRECT
+// =========================================================
+
+const authPersistenceReady = setPersistence(
+    auth,
+    browserLocalPersistence
+);
+
+authPersistenceReady.then(() => {
+
+    onAuthStateChanged(auth, (user) => {
+
+        console.log(
+            "NOXI AUTH STATE:",
+            user ? user.uid : "NO USER"
+        );
+
+        if (user) {
+            window.location.replace("/noxi");
+        } else {
+            document.body.classList.add("auth-ready");
+        }
+
+    });
+
+}).catch(error => {
+
+    console.error("NOXI AUTH ERROR:", error);
+
+    document.body.classList.add("auth-ready");
+
+});
 
 // =========================================================
 // ELEMENTS
@@ -113,6 +149,7 @@ loginForm.addEventListener("submit", async (event) => {
 
 
     try {
+        await authPersistenceReady;
 
         await signInWithEmailAndPassword(
             auth,
@@ -178,6 +215,7 @@ signupBtn.addEventListener("click", async () => {
 
 
     try {
+        await authPersistenceReady;
 
         await createUserWithEmailAndPassword(
             auth,

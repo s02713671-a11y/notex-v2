@@ -31,22 +31,43 @@ self.addEventListener("activate", event => {
     );
 });
 
+// ==================== FETCH EVENT ====================
+
 self.addEventListener("fetch", event => {
+
+    // POST aur doosri non-GET requests ko cache mat karo
+    if (event.request.method !== "GET") {
+        return;
+    }
+
     event.respondWith(
+
         fetch(event.request)
+
             .then(response => {
-                if (response && response.status === 200) {
+
+                if (
+                    response &&
+                    response.status === 200 &&
+                    response.type === "basic"
+                ) {
+
                     const responseClone = response.clone();
 
                     caches.open(CACHE_NAME).then(cache => {
                         cache.put(event.request, responseClone);
                     });
+
                 }
 
                 return response;
+
             })
+
             .catch(() => {
                 return caches.match(event.request);
             })
+
     );
+
 });
